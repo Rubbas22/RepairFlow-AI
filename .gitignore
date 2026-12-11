@@ -1,0 +1,60 @@
+# RepairFlow AI V3
+
+# Gradle and generated build files
+.gradle/
+**/build/
+build/
+out/
+.kotlin/
+
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local SDK configuration
+local.properties
+
+# Firebase local configuration
+google-services.json
+.firebase/
+firebase-debug.log*
+
+# Credentials and signing keys
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+!.env.example
+
+# Generated Android packages
+*.apk
+*.aab
+
+# Python and AI training environment
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Private data
+private-data/
+customer-data/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
