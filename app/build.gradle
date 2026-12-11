@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace 'com.rubbas.repairflow'
+
     compileSdk {
         version = release(37)
     }
@@ -25,17 +26,31 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+
+    buildFeatures {
+        viewBinding true
+    }
 }
 
 dependencies {
+
+    // Core Android libraries
     implementation libs.activity.ktx
     implementation libs.appcompat
     implementation libs.constraintlayout
+
+    // Material Design
     implementation libs.material
+
+    // Repair tickets, inventory and other lists
+    implementation libs.recyclerview
+
+    // Testing libraries
     testImplementation libs.junit
     androidTestImplementation libs.espresso.core
     androidTestImplementation libs.ext.junit
