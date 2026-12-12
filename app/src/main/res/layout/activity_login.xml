@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:clipToPadding="false"
+    android:background="@color/rf_welcome_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp"
+        android:paddingTop="8dp" android:paddingBottom="24dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageButton android:id="@+id/login_back" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:padding="12dp"
+                android:src="@drawable/rf_login_ic_back" android:contentDescription="@string/rf_login_back"/>
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <ImageButton android:id="@+id/login_theme" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:padding="12dp"
+                android:src="@drawable/rf_welcome_ic_sun" android:contentDescription="@string/rf_welcome_light_mode"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/login_hero" android:layout_width="match_parent" android:layout_height="184dp"
+            android:src="@drawable/rf_login_shield" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/rf_welcome_brand" android:textColor="@color/rf_welcome_highlight"
+            android:fontFamily="@font/jakarta_family" android:textStyle="bold" android:textSize="14sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp"
+            android:text="@string/rf_login_heading" android:textColor="@color/rf_welcome_text"
+            android:fontFamily="@font/jakarta_family" android:textStyle="bold" android:textSize="30sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/rf_login_subtitle" android:textColor="@color/rf_welcome_secondary"
+            android:fontFamily="@font/jakarta_family" android:textSize="14sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp"
+            android:orientation="vertical" android:padding="16dp" android:background="@drawable/rf_login_panel">
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/login_email_box"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/rf_login_email"
+                app:boxStrokeColor="@color/rf_welcome_outline" app:hintTextColor="@color/rf_welcome_highlight"
+                app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/login_email"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                    android:fontFamily="@font/jakarta_family" android:textColor="@color/rf_welcome_text"
+                    android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:imeOptions="actionNext"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/login_password_box"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:hint="@string/rf_login_password"
+                app:boxStrokeColor="@color/rf_welcome_outline" app:hintTextColor="@color/rf_welcome_highlight"
+                app:endIconMode="password_toggle" app:endIconTint="@color/rf_welcome_highlight"
+                app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/login_password"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+                    android:fontFamily="@font/jakarta_family" android:textColor="@color/rf_welcome_text"
+                    android:inputType="textPassword" android:autofillHints="password" android:saveEnabled="false" android:imeOptions="actionDone"/>
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/login_forgot"
+                style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="wrap_content" android:layout_height="48dp"
+                android:layout_gravity="end" android:text="@string/rf_login_forgot" android:textAllCaps="false"
+                android:textColor="@color/rf_welcome_highlight" android:fontFamily="@font/jakarta_family"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/login_submit"
+                android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="4dp"
+                android:text="@string/rf_login_signin" android:textAllCaps="false" android:textSize="17sp" android:textStyle="bold"
+                android:textColor="@color/rf_welcome_on_primary" android:fontFamily="@font/jakarta_family"
+                app:cornerRadius="20dp" app:backgroundTint="@color/rf_welcome_primary"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/login_create"
+            style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:layout_marginTop="14dp" android:text="@string/rf_login_create" android:textAllCaps="false"
+            android:textColor="@color/rf_welcome_highlight" android:fontFamily="@font/jakarta_family"/>
+    </LinearLayout>
+</ScrollView>

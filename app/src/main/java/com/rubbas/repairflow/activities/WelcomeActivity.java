@@ -1,5 +1,5 @@
 package com.rubbas.repairflow.activities;
-
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -75,14 +75,36 @@ public class WelcomeActivity extends AppCompatActivity {
         // Temporary until the real authentication activities are created.
         binding.getStartedButton.setOnClickListener(view -> Toast.makeText(this,
                 R.string.rf_welcome_signup_pending, Toast.LENGTH_SHORT).show());
-        binding.signInButton.setOnClickListener(view -> Toast.makeText(this,
-                R.string.rf_welcome_login_pending, Toast.LENGTH_SHORT).show());
+        binding.signInButton.setOnClickListener(view -> {
+
+            Intent intent = new Intent(
+                    WelcomeActivity.this,
+                    LoginActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         if (savedInstanceState == null) {
             binding.welcomeContent.setAlpha(0f);
             binding.welcomeContent.setTranslationY(20f * getResources().getDisplayMetrics().density);
             binding.welcomeContent.animate().alpha(1f).translationY(0f)
                     .setDuration(450).start();
+        }
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        int savedMode = getSharedPreferences(
+                PREFS, MODE_PRIVATE
+        ).getInt(
+                THEME_MODE,
+                AppCompatDelegate.MODE_NIGHT_YES
+        );
+
+        if (getDelegate().getLocalNightMode() != savedMode) {
+            getDelegate().setLocalNightMode(savedMode);
         }
     }
 }

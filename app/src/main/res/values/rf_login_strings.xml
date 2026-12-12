@@ -1,0 +1,15 @@
+<resources>
+<string name="rf_login_back">Back</string>
+<string name="rf_login_heading">Access your workspace.</string>
+<string name="rf_login_subtitle">Sign in to manage and track your repairs.</string>
+<string name="rf_login_email">Email address</string>
+<string name="rf_login_password">Password</string>
+<string name="rf_login_forgot">Forgot password?</string>
+<string name="rf_login_signin">Sign In</string>
+<string name="rf_login_create">New here? Create account</string>
+<string name="rf_login_invalid_email">Enter a valid email address.</string>
+<string name="rf_login_invalid_password">Enter your password.</string>
+<string name="rf_login_auth_pending">Inputs validated. Authentication is not connected yet.</string>
+<string name="rf_login_reset_pending">Password recovery will be connected in the next steps.</string>
+<string name="rf_login_signup_pending">Account creation will be connected in the next steps.</string>
+</resources>
