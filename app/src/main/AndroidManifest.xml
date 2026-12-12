@@ -15,7 +15,8 @@
         android:roundIcon="@mipmap/repairflow_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.RepairFlow.Glacier"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true">
 
         <activity
             android:name=".MainActivity"
@@ -30,11 +31,8 @@
             android:exported="true">
 
             <intent-filter>
-
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
-
             </intent-filter>
 
         </activity>
