@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Primary Material button -->
+
+    <style name="Widget.RepairFlow.Button.Primary"
+        parent="Widget.Material3.Button">
+
+        <item name="android:minHeight">
+            @dimen/rf_button_height
+        </item>
+
+        <item name="cornerRadius">
+            @dimen/rf_radius_large
+        </item>
+
+        <item name="android:textAllCaps">false</item>
+
+        <item name="android:textAppearance">
+            @style/TextAppearance.RepairFlow.Button
+        </item>
+
+    </style>
+
+
+    <!-- Secondary outlined button -->
+
+    <style name="Widget.RepairFlow.Button.Secondary"
+        parent="Widget.Material3.Button.OutlinedButton">
+
+        <item name="android:minHeight">
+            @dimen/rf_button_height
+        </item>
+
+        <item name="cornerRadius">
+            @dimen/rf_radius_large
+        </item>
+
+        <item name="strokeWidth">1dp</item>
+
+        <item name="android:textAllCaps">false</item>
+
+        <item name="android:textAppearance">
+            @style/TextAppearance.RepairFlow.Button
+        </item>
+
+    </style>
+
+
+    <!-- Premium Material card -->
+
+    <style name="Widget.RepairFlow.Card"
+        parent="Widget.Material3.CardView.Outlined">
+
+        <item name="cardBackgroundColor">
+            @color/rf_card
+        </item>
+
+        <item name="cardCornerRadius">
+            @dimen/rf_radius_card
+        </item>
+
+        <item name="cardElevation">
+            @dimen/rf_elevation_low
+        </item>
+
+        <item name="strokeColor">
+            @color/rf_outline
+        </item>
+
+        <item name="strokeWidth">
+            @dimen/rf_border_width
+        </item>
+
+    </style>
+
+
+    <!-- Outlined input field -->
+
+    <style name="Widget.RepairFlow.Input"
+        parent="Widget.Material3.TextInputLayout.OutlinedBox">
+
+        <item name="boxBackgroundColor">
+            @color/rf_surface
+        </item>
+
+        <item name="boxStrokeColor">
+            @color/rf_input_stroke
+        </item>
+
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+
+        <item name="boxCornerRadiusTopStart">
+            @dimen/rf_radius_large
+        </item>
+
+        <item name="boxCornerRadiusTopEnd">
+            @dimen/rf_radius_large
+        </item>
+
+        <item name="boxCornerRadiusBottomStart">
+            @dimen/rf_radius_large
+        </item>
+
+        <item name="boxCornerRadiusBottomEnd">
+            @dimen/rf_radius_large
+        </item>
+
+    </style>
+
+</resources>

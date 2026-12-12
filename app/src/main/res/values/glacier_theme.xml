@@ -81,6 +81,22 @@
         <item name="android:windowActionModeOverlay">true</item>
 
         <item name="android:forceDarkAllowed">false</item>
+        <!-- Official RepairFlow typography -->
+        <item name="android:fontFamily">@font/jakarta_family</item>
+        <item name="fontFamily">@font/jakarta_family</item>
+        <!-- RepairFlow reusable components -->
+
+        <item name="materialButtonStyle">
+            @style/Widget.RepairFlow.Button.Primary
+        </item>
+
+        <item name="materialCardViewStyle">
+            @style/Widget.RepairFlow.Card
+        </item>
+
+        <item name="textInputStyle">
+            @style/Widget.RepairFlow.Input
+        </item>
 
     </style>
 

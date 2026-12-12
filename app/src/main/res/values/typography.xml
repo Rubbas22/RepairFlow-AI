@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Large display headings -->
+    <style name="TextAppearance.RepairFlow.Display"
+        parent="TextAppearance.Material3.DisplaySmall">
+
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">36sp</item>
+        <item name="android:textColor">@color/rf_text_primary</item>
+
+    </style>
+
+    <!-- Main screen headings -->
+    <style name="TextAppearance.RepairFlow.Headline"
+        parent="TextAppearance.Material3.HeadlineMedium">
+
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/rf_text_primary</item>
+
+    </style>
+
+    <!-- Section headings -->
+    <style name="TextAppearance.RepairFlow.Title"
+        parent="TextAppearance.Material3.TitleLarge">
+
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/rf_text_primary</item>
+
+    </style>
+
+    <!-- Card titles -->
+    <style name="TextAppearance.RepairFlow.CardTitle"
+        parent="TextAppearance.Material3.TitleMedium">
+
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/rf_text_primary</item>
+
+    </style>
+
+    <!-- Standard body text -->
+    <style name="TextAppearance.RepairFlow.Body"
+        parent="TextAppearance.Material3.BodyMedium">
+
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/rf_text_primary</item>
+
+    </style>
+
+    <!-- Supporting descriptions -->
+    <style name="TextAppearance.RepairFlow.Caption"
+        parent="TextAppearance.Material3.BodySmall">
+
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/rf_text_secondary</item>
+
+    </style>
+
+    <!-- Button labels -->
+    <style name="TextAppearance.RepairFlow.Button"
+        parent="TextAppearance.Material3.LabelLarge">
+
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+
+    </style>
+
+    <!-- Navigation labels -->
+    <style name="TextAppearance.RepairFlow.Navigation"
+        parent="TextAppearance.Material3.LabelSmall">
+
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="android:textSize">12sp</item>
+
+    </style>
+
+</resources>

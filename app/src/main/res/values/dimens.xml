@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Spacing system -->
+    <dimen name="rf_space_xxs">4dp</dimen>
+    <dimen name="rf_space_xs">8dp</dimen>
+    <dimen name="rf_space_sm">12dp</dimen>
+    <dimen name="rf_space_md">16dp</dimen>
+    <dimen name="rf_space_lg">20dp</dimen>
+    <dimen name="rf_space_xl">24dp</dimen>
+    <dimen name="rf_space_xxl">32dp</dimen>
+    <dimen name="rf_space_xxxl">48dp</dimen>
+
+    <!-- Corner radius -->
+    <dimen name="rf_radius_small">8dp</dimen>
+    <dimen name="rf_radius_medium">12dp</dimen>
+    <dimen name="rf_radius_large">16dp</dimen>
+    <dimen name="rf_radius_card">20dp</dimen>
+    <dimen name="rf_radius_hero">24dp</dimen>
+
+    <!-- Component sizes -->
+    <dimen name="rf_button_height">56dp</dimen>
+    <dimen name="rf_input_height">56dp</dimen>
+    <dimen name="rf_touch_target">48dp</dimen>
+    <dimen name="rf_icon_small">20dp</dimen>
+    <dimen name="rf_icon_medium">24dp</dimen>
+    <dimen name="rf_icon_large">32dp</dimen>
+
+    <!-- Screen layout -->
+    <dimen name="rf_screen_padding">20dp</dimen>
+    <dimen name="rf_card_padding">16dp</dimen>
+    <dimen name="rf_toolbar_height">64dp</dimen>
+
+    <!-- Elevation and borders -->
+    <dimen name="rf_elevation_low">2dp</dimen>
+    <dimen name="rf_elevation_medium">4dp</dimen>
+    <dimen name="rf_elevation_high">8dp</dimen>
+    <dimen name="rf_border_width">1dp</dimen>
+
+</resources>
