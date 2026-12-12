@@ -1,5 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Basic colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Glacier Titanium - Teal Edition -->
+    <color name="graphite_black">#111418</color>
+    <color name="titanium_gray">#2A3138</color>
+    <color name="steel_surface">#39424B</color>
+
+    <!-- Primary brand colors -->
+    <color name="glacier_teal">#159C88</color>
+    <color name="glacier_teal_dark">#0B7566</color>
+    <color name="glacier_teal_light">#35B8A5</color>
+
+    <color name="frost_aqua">#6FC8BF</color>
+    <color name="ice_glow">#B9EAE2</color>
+
+    <!-- Text colors -->
+    <color name="soft_white">#F5F8FC</color>
+    <color name="cool_silver">#B8C2CC</color>
+    <color name="text_muted">#8996A3</color>
+    <color name="text_dark">#17252B</color>
+
+    <!-- Premium dark surfaces -->
+    <color name="dark_background">#091417</color>
+    <color name="dark_surface">#101F24</color>
+    <color name="dark_card">#172C32</color>
+    <color name="dark_card_elevated">#20373D</color>
+    <color name="dark_border">#304A50</color>
+
+    <!-- Premium light surfaces -->
+    <color name="light_background">#F0F6F5</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_card">#F8FBFB</color>
+    <color name="light_card_elevated">#E5EFED</color>
+    <color name="light_border">#CEDDDA</color>
+
+    <!-- Functional colors -->
+    <color name="success">#37C989</color>
+    <color name="warning">#F4B942</color>
+    <color name="error">#E35656</color>
+    <color name="info">#56A8E8</color>
+
+    <!-- Repair status colors -->
+    <color name="status_received">#94A3B8</color>
+    <color name="status_inspection">#56A8E8</color>
+    <color name="status_awaiting_approval">#F4B942</color>
+    <color name="status_approved">#37C989</color>
+    <color name="status_in_repair">#159C88</color>
+    <color name="status_awaiting_parts">#F59E0B</color>
+    <color name="status_testing">#A78BFA</color>
+    <color name="status_ready">#6FC8BF</color>
+    <color name="status_delivered">#37C989</color>
+    <color name="status_cancelled">#E35656</color>
+    <color name="status_unrepairable">#DC2626</color>
+
+    <!-- Metallic titanium shades -->
+    <color name="metallic_highlight">#F5F8FC</color>
+    <color name="metallic_silver">#C5D1DA</color>
+    <color name="metallic_steel">#7F929F</color>
+    <color name="metallic_shadow">#344650</color>
+
+    <!-- Glow and overlay colors -->
+    <color name="teal_glow_soft">#26159C88</color>
+    <color name="teal_glow_medium">#66159C88</color>
+    <color name="teal_glow_strong">#99159C88</color>
+    <color name="glass_overlay">#14FFFFFF</color>
+    <color name="shadow_overlay">#66000000</color>
+    <color name="scrim">#99000000</color>
+
 </resources>
