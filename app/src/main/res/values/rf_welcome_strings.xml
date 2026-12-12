@@ -1,0 +1,14 @@
+<resources>
+    <string name="rf_welcome_brand">RepairFlow AI</string>
+    <string name="rf_welcome_title">Repair smarter.</string>
+    <string name="rf_welcome_subtitle">A smarter way to repair, manage and track.</string>
+    <string name="rf_welcome_request">Request Repair</string>
+    <string name="rf_welcome_track">Track Status</string>
+    <string name="rf_welcome_ai">AI Assistant</string>
+    <string name="rf_welcome_start">Get Started</string>
+    <string name="rf_welcome_sign_in">Sign In</string>
+    <string name="rf_welcome_light_mode">Switch to light theme</string>
+    <string name="rf_welcome_dark_mode">Switch to dark theme</string>
+    <string name="rf_welcome_signup_pending">Sign up will be connected in the authentication phase.</string>
+    <string name="rf_welcome_login_pending">Sign in will be connected in the authentication phase.</string>
+</resources>

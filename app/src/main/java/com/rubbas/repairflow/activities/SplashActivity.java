@@ -25,7 +25,7 @@ public class SplashActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     SplashActivity.this,
-                    MainActivity.class
+                    WelcomeActivity.class
             );
 
             startActivity(intent);

@@ -1,0 +1,10 @@
+<resources>
+    <color name="rf_welcome_primary">#159C88</color>
+    <color name="rf_welcome_bg">#04131A</color>
+    <color name="rf_welcome_text">#F4F9FA</color>
+    <color name="rf_welcome_secondary">#A9BEC3</color>
+    <color name="rf_welcome_highlight">#45D4BF</color>
+    <color name="rf_welcome_outline">#159C88</color>
+    <color name="rf_welcome_on_primary">#031C18</color>
+    <color name="rf_welcome_hero_bg">#04131A</color>
+</resources>
