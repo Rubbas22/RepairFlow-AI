@@ -58,3 +58,4 @@ Thumbs.db
 
 # Log files
 *.log
+/app/google-services.json
