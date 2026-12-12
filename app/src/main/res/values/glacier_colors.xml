@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Light mode -->
+
+    <color name="rf_primary">@color/glacier_teal_dark</color>
+    <color name="rf_on_primary">@color/white</color>
+
+    <color name="rf_secondary">@color/glacier_teal_dark</color>
+    <color name="rf_on_secondary">@color/white</color>
+
+    <color name="rf_primary_container">@color/ice_glow</color>
+    <color name="rf_on_primary_container">#073B33</color>
+
+    <color name="rf_background">@color/light_background</color>
+    <color name="rf_surface">@color/light_surface</color>
+    <color name="rf_card">@color/light_card</color>
+    <color name="rf_surface_variant">@color/light_card_elevated</color>
+
+    <color name="rf_text_primary">@color/text_dark</color>
+    <color name="rf_text_secondary">#52666A</color>
+    <color name="rf_outline">@color/light_border</color>
+
+    <color name="rf_error">#B42318</color>
+    <color name="rf_on_error">@color/white</color>
+
+    <color name="rf_accent">@color/glacier_teal</color>
+
+    <bool name="rf_light_system_bars">true</bool>
+
+</resources>

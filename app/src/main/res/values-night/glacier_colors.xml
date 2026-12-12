@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark mode -->
+
+    <color name="rf_primary">@color/frost_aqua</color>
+    <color name="rf_on_primary">#062B25</color>
+
+    <color name="rf_secondary">@color/ice_glow</color>
+    <color name="rf_on_secondary">#062B25</color>
+
+    <color name="rf_primary_container">#124B43</color>
+    <color name="rf_on_primary_container">@color/ice_glow</color>
+
+    <color name="rf_background">@color/dark_background</color>
+    <color name="rf_surface">@color/dark_surface</color>
+    <color name="rf_card">@color/dark_card</color>
+    <color name="rf_surface_variant">@color/dark_card_elevated</color>
+
+    <color name="rf_text_primary">@color/soft_white</color>
+    <color name="rf_text_secondary">@color/cool_silver</color>
+    <color name="rf_outline">@color/dark_border</color>
+
+    <color name="rf_error">#FFB4AB</color>
+    <color name="rf_on_error">#690005</color>
+
+    <color name="rf_accent">@color/glacier_teal</color>
+
+    <bool name="rf_light_system_bars">false</bool>
+
+</resources>

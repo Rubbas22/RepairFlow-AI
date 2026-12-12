@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.RepairFlow.Glacier"
+        parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- Primary brand colors -->
+        <item name="colorPrimary">@color/rf_primary</item>
+        <item name="colorOnPrimary">@color/rf_on_primary</item>
+
+        <item name="colorPrimaryContainer">
+            @color/rf_primary_container
+        </item>
+
+        <item name="colorOnPrimaryContainer">
+            @color/rf_on_primary_container
+        </item>
+
+        <!-- Secondary colors -->
+        <item name="colorSecondary">@color/rf_secondary</item>
+        <item name="colorOnSecondary">@color/rf_on_secondary</item>
+
+        <!-- Background -->
+        <item name="android:colorBackground">
+            @color/rf_background
+        </item>
+
+        <item name="colorOnBackground">
+            @color/rf_text_primary
+        </item>
+
+        <item name="android:windowBackground">
+            @color/rf_background
+        </item>
+
+        <!-- Surface colors -->
+        <item name="colorSurface">@color/rf_surface</item>
+        <item name="colorOnSurface">@color/rf_text_primary</item>
+
+        <item name="colorSurfaceVariant">
+            @color/rf_surface_variant
+        </item>
+
+        <item name="colorOnSurfaceVariant">
+            @color/rf_text_secondary
+        </item>
+
+        <item name="colorOutline">@color/rf_outline</item>
+
+        <!-- Error colors -->
+        <item name="colorError">@color/rf_error</item>
+        <item name="colorOnError">@color/rf_on_error</item>
+
+        <!-- Text colors -->
+        <item name="android:textColorPrimary">
+            @color/rf_text_primary
+        </item>
+
+        <item name="android:textColorSecondary">
+            @color/rf_text_secondary
+        </item>
+
+        <!-- System bars -->
+        <item name="android:statusBarColor">
+            @android:color/transparent
+        </item>
+
+        <item name="android:navigationBarColor">
+            @android:color/transparent
+        </item>
+
+        <item name="android:windowLightStatusBar">
+            @bool/rf_light_system_bars
+        </item>
+
+        <item name="android:windowLightNavigationBar">
+            @bool/rf_light_system_bars
+        </item>
+
+        <!-- General appearance -->
+        <item name="android:windowActionModeOverlay">true</item>
+
+        <item name="android:forceDarkAllowed">false</item>
+
+    </style>
+
+</resources>
