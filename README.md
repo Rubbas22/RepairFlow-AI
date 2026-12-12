@@ -92,8 +92,8 @@ OpenAI APIs will be used as the chatbot engine.
 
 ## Development Roadmap
 
-- [ ] Phase 0 - GitHub and environment setup
-- [ ] Phase 1 - Project foundation
+- [x] Phase 0 - GitHub and environment setup
+- [x] Phase 1 - Project foundation
 - [ ] Phase 2 - Branding and UI foundation
 - [ ] Phase 3 - Authentication and role navigation
 - [ ] Phase 4 - Firebase database and security
