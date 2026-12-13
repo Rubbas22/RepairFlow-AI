@@ -21,12 +21,18 @@ public abstract class FlowActivity extends AppCompatActivity {
     protected void safeContent(int layout) {
         setContentView(layout);
         View root = findViewById(com.rubbas.repairflow.R.id.flow_root);
+        android.widget.ScrollView authScroll = root.findViewById(com.rubbas.repairflow.R.id.auth_scroll);
+        View hero = root.findViewById(com.rubbas.repairflow.R.id.auth_hero);
+        if (authScroll != null && hero != null) {
+            AuthKeyboard.attach(root, authScroll, hero);
+        } else {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets i = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return insets;
         });
         ViewCompat.requestApplyInsets(root);
+        }
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         WindowInsetsControllerCompat c = new WindowInsetsControllerCompat(getWindow(),root);
         c.setAppearanceLightStatusBars(!dark); c.setAppearanceLightNavigationBars(!dark);

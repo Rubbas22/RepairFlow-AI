@@ -70,7 +70,8 @@ public class SplashActivity extends AppCompatActivity {
 
             Intent intent = new Intent(
                     SplashActivity.this,
-                    WelcomeActivity.class
+                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null
+                            ? WelcomeActivity.class : WorkspaceActivity.class
             );
 
             startActivity(intent);

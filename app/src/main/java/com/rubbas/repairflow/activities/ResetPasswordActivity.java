@@ -17,5 +17,9 @@ public class ResetPasswordActivity extends FlowActivity {
                 else message("Could not send request. Check your connection and try again.");
             });
         });
+        email.setOnEditorActionListener((v, action, event) -> {
+            if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { if (send.isEnabled()) send.performClick(); return true; }
+            return false;
+        });
     }
 }

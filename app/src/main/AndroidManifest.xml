@@ -22,6 +22,9 @@
             android:name=".MainActivity"
             android:exported="false" />
 
+        <activity android:name=".activities.WorkspaceActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".activities.SignupActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".activities.ResetPasswordActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activities.LoginActivity"
             android:exported="false"

@@ -1,6 +1,8 @@
 package com.rubbas.repairflow.activities;
 
 import android.content.SharedPreferences;
+import android.content.Intent;
+import com.google.firebase.auth.FirebaseAuth;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Patterns;
@@ -8,9 +10,6 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.rubbas.repairflow.R;
 import com.rubbas.repairflow.databinding.ActivityLoginBinding;
@@ -29,13 +28,7 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
-            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-            return insets;
-        });
-        ViewCompat.requestApplyInsets(binding.getRoot());
+        AuthKeyboard.attach(binding.getRoot(), binding.authScroll, binding.loginHero);
         boolean dark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(
@@ -59,10 +52,12 @@ public class LoginActivity extends AppCompatActivity {
             }
             return false;
         });
-        binding.loginForgot.setOnClickListener(v -> Toast.makeText(this,
-                R.string.rf_login_reset_pending, Toast.LENGTH_SHORT).show());
-        binding.loginCreate.setOnClickListener(v -> Toast.makeText(this,
-                R.string.rf_login_signup_pending, Toast.LENGTH_SHORT).show());
+        binding.loginForgot.setOnClickListener(v -> {
+            Intent i = new Intent(this, ResetPasswordActivity.class);
+            i.putExtra("email", binding.loginEmail.getText().toString().trim());
+            startActivity(i);
+        });
+        binding.loginCreate.setOnClickListener(v -> startActivity(new Intent(this, SignupActivity.class)));
         if (savedInstanceState == null) {
             binding.loginHero.setAlpha(0.4f);
             binding.loginHero.setScaleX(0.94f);
@@ -73,6 +68,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void validate() {
+        if (!binding.loginSubmit.isEnabled()) return;
         String email = binding.loginEmail.getText() == null ? "" :
                 binding.loginEmail.getText().toString().trim();
         String password = binding.loginPassword.getText() == null ? "" :
@@ -89,6 +85,17 @@ public class LoginActivity extends AppCompatActivity {
             binding.loginPassword.requestFocus();
             return;
         }
-        Toast.makeText(this, R.string.rf_login_auth_pending, Toast.LENGTH_LONG).show();
+        binding.loginSubmit.setEnabled(false);
+        binding.loginSubmit.setText("Signing in…");
+        FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(this, task -> {
+                    binding.loginSubmit.setEnabled(true);
+                    binding.loginSubmit.setText(R.string.rf_login_signin);
+                    if (task.isSuccessful()) {
+                        WorkspaceActivity.open(this);
+                    } else {
+                        Toast.makeText(this, "Sign-in failed. Check your email, password and connection.", Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 }

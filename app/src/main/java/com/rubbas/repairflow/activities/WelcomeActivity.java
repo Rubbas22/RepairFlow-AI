@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -72,9 +71,8 @@ public class WelcomeActivity extends AppCompatActivity {
             getDelegate().setLocalNightMode(next);
         });
 
-        // Temporary until the real authentication activities are created.
-        binding.getStartedButton.setOnClickListener(view -> Toast.makeText(this,
-                R.string.rf_welcome_signup_pending, Toast.LENGTH_SHORT).show());
+        // Open the real authentication screens.
+        binding.getStartedButton.setOnClickListener(view -> startActivity(new Intent(this, SignupActivity.class)));
         binding.signInButton.setOnClickListener(view -> {
 
             Intent intent = new Intent(
