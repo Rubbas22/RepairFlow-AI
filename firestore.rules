@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function self(id) { return signed() && request.auth.uid == id; }
+    function user(id) { return get(/databases/$(database)/documents/users/$(id)); }
+    function hasRole(r) { return signed() && user(request.auth.uid).data.role == r && user(request.auth.uid).data.get('active', true) == true; }
+    function staff() { return hasRole('owner') || hasRole('reception'); }
+    function owner() { return hasRole('owner'); }
+    function tech() { return hasRole('technician'); }
+    function customer() { return hasRole('customer'); }
+    function fields(required, allowed) { return request.resource.data.keys().hasAll(required) && request.resource.data.keys().hasOnly(allowed); }
+    function changed(allowed) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed); }
+    function text(s, max) { return s is string && s.size() <= max; }
+    function nonempty(s, max) { return text(s,max) && s.size() > 0; }
+    function profileOK(d) { return nonempty(d.name,100) && text(d.get('phone',''),25); }
+    match /users/{id} {
+      allow get: if self(id) || staff();
+      allow list: if staff();
+      allow create: if self(id) && fields(['uid','name','email','role','createdAt'],['uid','name','email','role','phone','createdAt'])
+        && request.resource.data.uid == id && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'customer' && profileOK(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if self(id) && resource.data.get('active',true) == true && changed(['name','phone']) && profileOK(request.resource.data);
+      allow delete: if false;
+    }
+    function customerData(id) { return get(/databases/$(database)/documents/customers/$(id)); }
+    function deviceData(id) { return get(/databases/$(database)/documents/devices/$(id)); }
+    function customerOK(d) { return nonempty(d.name,100) && text(d.phone,25) && text(d.address,500) && d.active is bool; }
+    match /customers/{id} {
+      allow read: if staff() || (customer() && resource.data.customerUid == request.auth.uid);
+      allow create: if staff() && fields(['customerUid','name','phone','address','email','active','createdAt'],['customerUid','name','phone','address','email','active','createdAt'])
+        && request.resource.data.customerUid == id && user(id).data.role == 'customer'
+        && user(id).data.get('active',true) == true && request.resource.data.email == user(id).data.email
+        && request.resource.data.active == true && request.resource.data.createdAt == request.time && customerOK(request.resource.data);
+      allow update: if staff() && changed(['name','phone','address','active']) && customerOK(request.resource.data);
+      allow delete: if false;
+    }
+    function deviceOK(d) { return nonempty(d.category,500) && nonempty(d.brand,500) && nonempty(d.model,500) && text(d.serialReference,500) && d.active is bool; }
+    match /devices/{id} {
+      allow read: if staff() || (customer() && resource.data.customerUid == request.auth.uid);
+      allow create: if staff() && fields(['category','brand','model','serialReference','customerUid','customerId','active','createdAt'],['category','brand','model','serialReference','customerUid','customerId','active','createdAt'])
+        && request.resource.data.customerUid == customerData(request.resource.data.customerId).data.customerUid
+        && customerData(request.resource.data.customerId).data.active == true
+        && request.resource.data.active == true && request.resource.data.createdAt == request.time && deviceOK(request.resource.data);
+      allow update: if staff() && changed(['category','brand','model','serialReference','active']) && deviceOK(request.resource.data);
+      allow delete: if false;
+    }
+    function assigned() { return tech() && resource.data.assignedTechnicianId == request.auth.uid; }
+    function ownsTicket() { return customer() && resource.data.customerUid == request.auth.uid; }
+    function openTicket() { return !(resource.data.status in ['delivered','cancelled','unrepairable']); }
+    function validTicket(d) { return nonempty(d.reportedIssue,500) && text(d.physicalCondition,500) && text(d.eta,500) && text(d.diagnosis,500)
+      && d.estimatePaisa is int && d.estimatePaisa >= 0 && d.estimatePaisa <= 1000000000; }
+    function ticketKeys() { return ['ticketId','customerUid','customerId','deviceId','deviceLabel','reportedIssue','physicalCondition','eta','status','assignedTechnicianId','createdBy','diagnosis','estimatePaisa','approvalStatus','createdAt','updatedAt']; }
+    function validAssignment(id) { return id == '' || (user(id).data.role == 'technician' && user(id).data.get('active',true) == true); }
+    function statusChange(old,n) { return (old == 'received' && n == 'under_inspection')
+      || (old == 'under_inspection' && n == 'unrepairable') || (old == 'approved' && n == 'in_repair')
+      || (old == 'in_repair' && n in ['awaiting_parts','quality_testing'])
+      || (old == 'awaiting_parts' && n == 'in_repair')
+      || (old == 'quality_testing' && n in ['in_repair','ready_for_pickup'])
+      || (staff() && ((old == 'ready_for_pickup' && n == 'delivered') || n == 'cancelled')); }
+    function sendEstimate() { return staff() && resource.data.status in ['received','under_inspection','awaiting_approval']
+      && request.resource.data.status == 'awaiting_approval' && request.resource.data.approvalStatus == 'sent'
+      && changed(['estimatePaisa','approvalStatus','status','updatedAt']); }
+    function approveEstimate() { return ownsTicket() && resource.data.status == 'awaiting_approval' && resource.data.approvalStatus == 'sent'
+      && changed(['approvalStatus','status','updatedAt'])
+      && ((request.resource.data.approvalStatus == 'approved' && request.resource.data.status == 'approved')
+        || (request.resource.data.approvalStatus == 'declined' && request.resource.data.status == 'under_inspection')); }
+    match /repairTickets/{id} {
+      allow read: if staff() || assigned() || ownsTicket();
+      allow create: if staff() && fields(ticketKeys(),ticketKeys()) && validTicket(request.resource.data)
+        && request.resource.data.ticketId == id && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.customerUid == deviceData(request.resource.data.deviceId).data.customerUid
+        && request.resource.data.customerId == deviceData(request.resource.data.deviceId).data.customerId
+        && deviceData(request.resource.data.deviceId).data.active == true
+        && customerData(request.resource.data.customerId).data.active == true
+        && nonempty(request.resource.data.deviceLabel,1001)
+        && request.resource.data.status == 'received' && request.resource.data.approvalStatus == 'draft'
+        && request.resource.data.estimatePaisa == 0 && request.resource.data.assignedTechnicianId == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if openTicket() && validTicket(request.resource.data) && request.resource.data.updatedAt == request.time && (
+        (staff() && changed(['reportedIssue','physicalCondition','eta','updatedAt']))
+        || (staff() && changed(['assignedTechnicianId','updatedAt']) && validAssignment(request.resource.data.assignedTechnicianId))
+        || ((staff() || assigned()) && changed(['diagnosis','updatedAt']))
+        || ((staff() || assigned()) && changed(['status','updatedAt']) && statusChange(resource.data.status,request.resource.data.status))
+        || sendEstimate() || approveEstimate());
+      allow delete: if owner() && resource.data.status == 'cancelled';
+    }
+    function partOK(d) { return nonempty(d.name,500) && nonempty(d.sku,500) && d.onHandQuantity is int && d.onHandQuantity >= 0 && d.onHandQuantity <= 1000000
+      && d.reorderThreshold is int && d.reorderThreshold >= 0 && d.reorderThreshold <= 1000000
+      && d.sellingPriceInPaisa is int && d.sellingPriceInPaisa >= 0 && d.sellingPriceInPaisa <= 1000000000; }
+    function partKeys() { return ['name','sku','onHandQuantity','reorderThreshold','sellingPriceInPaisa']; }
+    match /inventoryParts/{id} {
+      allow read: if staff();
+      allow create, update: if owner() && fields(partKeys(),partKeys()) && partOK(request.resource.data);
+      allow delete: if owner();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
