@@ -1,0 +1,22 @@
+[
+  "battery_problem",
+  "business_hours",
+  "charging_problem",
+  "estimate_approval_help",
+  "goodbye",
+  "greeting",
+  "out_of_scope",
+  "overheating_problem",
+  "pickup_status",
+  "repair_duration",
+  "repair_estimate",
+  "repair_history",
+  "repair_request",
+  "repair_status",
+  "required_information",
+  "screen_problem",
+  "service_information",
+  "software_problem",
+  "thank_you",
+  "warranty_inquiry"
+]

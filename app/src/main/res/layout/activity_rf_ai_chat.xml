@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/flow_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/rf_welcome_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp">
+        <ImageButton android:id="@+id/ai_back" android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/rf_login_ic_back" app:tint="@color/rf_welcome_text" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Back to dashboard"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="8dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RepairFlow AI Assistant" android:textColor="@color/rf_welcome_text" android:textSize="19sp" android:textStyle="bold" android:fontFamily="@font/jakarta_family"/>
+            <TextView android:id="@+id/ai_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Loading local model…" android:textSize="12sp" android:textColor="@color/rf_welcome_highlight" android:fontFamily="@font/jakarta_family"/>
+        </LinearLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/rf_welcome_logo" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <ScrollView android:id="@+id/ai_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:saveEnabled="false">
+        <LinearLayout android:id="@+id/ai_messages" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp"/>
+    </ScrollView>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:paddingStart="12dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/ai_prompt_status" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginEnd="8dp" android:text="Repair status" android:textAllCaps="false" android:textColor="@color/rf_welcome_highlight" app:strokeColor="@color/rf_welcome_outline"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/ai_prompt_cost" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginEnd="8dp" android:text="Estimate" android:textAllCaps="false" android:textColor="@color/rf_welcome_highlight" app:strokeColor="@color/rf_welcome_outline"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/ai_prompt_pickup" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Pickup" android:textAllCaps="false" android:textColor="@color/rf_welcome_highlight" app:strokeColor="@color/rf_welcome_outline"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Ask about a repair" app:boxStrokeColor="@color/rf_welcome_outline" app:hintTextColor="@color/rf_welcome_secondary">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/ai_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences|textMultiLine" android:imeOptions="actionSend" android:maxLength="500" android:maxLines="3" android:saveEnabled="false" android:textColor="@color/rf_welcome_text"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/ai_send" android:layout_width="wrap_content" android:layout_height="56dp" android:layout_marginStart="8dp" android:text="Send" android:textAllCaps="false" android:textColor="@color/rf_welcome_on_primary" app:backgroundTint="@color/rf_welcome_primary" app:cornerRadius="16dp"/>
+    </LinearLayout>
+</LinearLayout>
