@@ -28,8 +28,9 @@ service cloud.firestore {
     function deviceData(id) { return get(/databases/$(database)/documents/devices/$(id)); }
     function customerOK(d) { return nonempty(d.name,100) && text(d.phone,25) && text(d.address,500) && d.active is bool; }
     match /customers/{id} {
-      allow read: if staff() || (customer() && resource.data.customerUid == request.auth.uid);
-      allow create: if staff() && fields(['customerUid','name','phone','address','email','active','createdAt'],['customerUid','name','phone','address','email','active','createdAt'])
+      allow get: if staff() || (customer() && self(id));
+      allow list: if staff() || (customer() && resource.data.customerUid == request.auth.uid);
+      allow create: if (staff() || (customer() && self(id))) && fields(['customerUid','name','phone','address','email','active','createdAt'],['customerUid','name','phone','address','email','active','createdAt'])
         && request.resource.data.customerUid == id && user(id).data.role == 'customer'
         && user(id).data.get('active',true) == true && request.resource.data.email == user(id).data.email
         && request.resource.data.active == true && request.resource.data.createdAt == request.time && customerOK(request.resource.data);
@@ -39,9 +40,9 @@ service cloud.firestore {
     function deviceOK(d) { return nonempty(d.category,500) && nonempty(d.brand,500) && nonempty(d.model,500) && text(d.serialReference,500) && d.active is bool; }
     match /devices/{id} {
       allow read: if staff() || (customer() && resource.data.customerUid == request.auth.uid);
-      allow create: if staff() && fields(['category','brand','model','serialReference','customerUid','customerId','active','createdAt'],['category','brand','model','serialReference','customerUid','customerId','active','createdAt'])
-        && request.resource.data.customerUid == customerData(request.resource.data.customerId).data.customerUid
-        && customerData(request.resource.data.customerId).data.active == true
+      allow create: if (staff() || (customer() && request.resource.data.customerUid == request.auth.uid && request.resource.data.customerId == request.auth.uid)) && fields(['category','brand','model','serialReference','customerUid','customerId','active','createdAt'],['category','brand','model','serialReference','customerUid','customerId','active','createdAt'])
+        && request.resource.data.customerUid == getAfter(/databases/$(database)/documents/customers/$(request.resource.data.customerId)).data.customerUid
+        && getAfter(/databases/$(database)/documents/customers/$(request.resource.data.customerId)).data.active == true
         && request.resource.data.active == true && request.resource.data.createdAt == request.time && deviceOK(request.resource.data);
       allow update: if staff() && changed(['category','brand','model','serialReference','active']) && deviceOK(request.resource.data);
       allow delete: if false;
@@ -53,12 +54,12 @@ service cloud.firestore {
       && d.estimatePaisa is int && d.estimatePaisa >= 0 && d.estimatePaisa <= 1000000000; }
     function ticketKeys() { return ['ticketId','customerUid','customerId','deviceId','deviceLabel','reportedIssue','physicalCondition','eta','status','assignedTechnicianId','createdBy','diagnosis','estimatePaisa','approvalStatus','createdAt','updatedAt']; }
     function validAssignment(id) { return id == '' || (user(id).data.role == 'technician' && user(id).data.get('active',true) == true); }
-    function statusChange(old,n) { return (old == 'received' && n == 'under_inspection')
+    function statusChange(old,n) { return (staff() && old == 'requested' && n == 'received') || (old == 'received' && n == 'under_inspection')
       || (old == 'under_inspection' && n == 'unrepairable') || (old == 'approved' && n == 'in_repair')
       || (old == 'in_repair' && n in ['awaiting_parts','quality_testing'])
       || (old == 'awaiting_parts' && n == 'in_repair')
       || (old == 'quality_testing' && n in ['in_repair','ready_for_pickup'])
-      || (staff() && ((old == 'ready_for_pickup' && n == 'delivered') || n == 'cancelled')); }
+      || (staff() && n == 'cancelled'); }
     function sendEstimate() { return staff() && resource.data.status in ['received','under_inspection','awaiting_approval']
       && request.resource.data.status == 'awaiting_approval' && request.resource.data.approvalStatus == 'sent'
       && changed(['estimatePaisa','approvalStatus','status','updatedAt']); }
@@ -66,34 +67,109 @@ service cloud.firestore {
       && changed(['approvalStatus','status','updatedAt'])
       && ((request.resource.data.approvalStatus == 'approved' && request.resource.data.status == 'approved')
         || (request.resource.data.approvalStatus == 'declined' && request.resource.data.status == 'under_inspection')); }
+    function pickupPass(id) { return get(/databases/$(database)/documents/pickupPasses/$(id)); }
+    function repairForPickup(id) { return get(/databases/$(database)/documents/repairTickets/$(id)); }
+    function verifyDelivery(id) {
+      return staff() && resource.data.status == 'ready_for_pickup'
+        && request.resource.data.status == 'delivered'
+        && changed(['status','pickupProof','deliveredAt','deliveredBy','updatedAt'])
+        && request.resource.data.deliveredAt == request.time
+        && request.resource.data.deliveredBy == request.auth.uid
+        && request.resource.data.pickupProof is string
+        && request.resource.data.pickupProof.matches('^[0-9A-F]{16}$')
+        && pickupPass(id).data.customerUid == resource.data.customerUid
+        && pickupPass(id).data.ticketId == id
+        && pickupPass(id).data.code == request.resource.data.pickupProof;
+    }
+    match /pickupPasses/{id} {
+      allow get: if customer() && repairForPickup(id).data.customerUid == request.auth.uid
+        && repairForPickup(id).data.status == 'ready_for_pickup';
+      allow list: if false;
+      allow create: if customer() && repairForPickup(id).data.customerUid == request.auth.uid
+        && repairForPickup(id).data.status == 'ready_for_pickup'
+        && fields(['ticketId','customerUid','code','createdAt'],['ticketId','customerUid','code','createdAt'])
+        && request.resource.data.ticketId == id && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.code is string && request.resource.data.code.matches('^[0-9A-F]{16}$')
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
     match /repairTickets/{id} {
       allow read: if staff() || assigned() || ownsTicket();
-      allow create: if staff() && fields(ticketKeys(),ticketKeys()) && validTicket(request.resource.data)
+      allow create: if (staff() || (customer() && request.resource.data.customerUid == request.auth.uid && request.resource.data.customerId == request.auth.uid && request.resource.data.physicalCondition == '' && request.resource.data.eta == '')) && fields(ticketKeys(),ticketKeys()) && validTicket(request.resource.data)
         && request.resource.data.ticketId == id && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.customerUid == deviceData(request.resource.data.deviceId).data.customerUid
         && request.resource.data.customerId == deviceData(request.resource.data.deviceId).data.customerId
         && deviceData(request.resource.data.deviceId).data.active == true
         && customerData(request.resource.data.customerId).data.active == true
         && nonempty(request.resource.data.deviceLabel,1001)
-        && request.resource.data.status == 'received' && request.resource.data.approvalStatus == 'draft'
+        && request.resource.data.deviceLabel == deviceData(request.resource.data.deviceId).data.brand + ' ' + deviceData(request.resource.data.deviceId).data.model
+        && request.resource.data.diagnosis == ''
+        && ((staff() && request.resource.data.status == 'received') || (customer() && request.resource.data.status == 'requested')) && request.resource.data.approvalStatus == 'draft'
         && request.resource.data.estimatePaisa == 0 && request.resource.data.assignedTechnicianId == ''
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
       allow update: if openTicket() && validTicket(request.resource.data) && request.resource.data.updatedAt == request.time && (
         (staff() && changed(['reportedIssue','physicalCondition','eta','updatedAt']))
         || (staff() && changed(['assignedTechnicianId','updatedAt']) && validAssignment(request.resource.data.assignedTechnicianId))
         || ((staff() || assigned()) && changed(['diagnosis','updatedAt']))
+        || ((staff() || assigned()) && changed(['inspectionChecks','updatedAt']) && request.resource.data.inspectionChecks is int && request.resource.data.inspectionChecks >= 0 && request.resource.data.inspectionChecks <= 15)
         || ((staff() || assigned()) && changed(['status','updatedAt']) && statusChange(resource.data.status,request.resource.data.status))
-        || sendEstimate() || approveEstimate());
+        || sendEstimate() || approveEstimate() || verifyDelivery(id));
       allow delete: if owner() && resource.data.status == 'cancelled';
+    }
+    // Ticket history is written atomically with a real transition; no fabricated backfill.
+    function ticket(id) { return get(/databases/$(database)/documents/repairTickets/$(id)); }
+    function ticketAfter(id) { return getAfter(/databases/$(database)/documents/repairTickets/$(id)); }
+    function canReadTicket(id) { return staff() || (tech() && ticket(id).data.assignedTechnicianId == request.auth.uid) || (customer() && ticket(id).data.customerUid == request.auth.uid); }
+    function canEditTicketEvidence(id) { return (staff() || (tech() && ticket(id).data.assignedTechnicianId == request.auth.uid)) && !(ticket(id).data.status in ['delivered','cancelled','unrepairable']); }
+    match /repairTickets/{id}/statusEvents/{eventId} {
+      allow read: if canReadTicket(id);
+      allow create: if canReadTicket(id) && fields(['from','to','at','actor'],['from','to','at','actor'])
+        && request.resource.data.actor == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.from == ticket(id).data.status && request.resource.data.to == ticketAfter(id).data.status
+        && request.resource.data.from != request.resource.data.to && ticketAfter(id).data.updatedAt == request.time;
+      allow update, delete: if false;
+    }
+    match /inspectionEvidence/{id} {
+      allow get: if canReadTicket(id);
+      allow list: if false;
+      allow create, update: if canEditTicketEvidence(id) && fields(['ticketId','image','updatedBy','updatedAt'],['ticketId','image','updatedBy','updatedAt'])
+        && request.resource.data.ticketId == id && request.resource.data.updatedBy == request.auth.uid && request.resource.data.updatedAt == request.time
+        && request.resource.data.image is bytes && request.resource.data.image.size() > 0 && request.resource.data.image.size() <= 150000;
+      allow delete: if false;
+    }
+    match /warrantyClaims/{id} {
+      allow get: if staff() || (customer() && ticket(id).data.customerUid == request.auth.uid);
+      allow list: if false;
+      allow create: if customer() && ticket(id).data.customerUid == request.auth.uid && ticket(id).data.status == 'delivered'
+        && ticket(id).data.deliveredAt is timestamp && request.time < ticket(id).data.deliveredAt + duration.value(30,'d')
+        && fields(['ticketId','customerUid','issue','status','createdAt','updatedAt'],['ticketId','customerUid','issue','status','createdAt','updatedAt'])
+        && request.resource.data.ticketId == id && request.resource.data.customerUid == request.auth.uid && nonempty(request.resource.data.issue,500)
+        && request.resource.data.status == 'submitted' && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if staff() && changed(['status','updatedAt']) && request.resource.data.updatedAt == request.time
+        && ((resource.data.status == 'submitted' && request.resource.data.status in ['under_review','declined']) || (resource.data.status == 'under_review' && request.resource.data.status in ['resolved','declined']));
+      allow delete: if false;
     }
     function partOK(d) { return nonempty(d.name,500) && nonempty(d.sku,500) && d.onHandQuantity is int && d.onHandQuantity >= 0 && d.onHandQuantity <= 1000000
       && d.reorderThreshold is int && d.reorderThreshold >= 0 && d.reorderThreshold <= 1000000
       && d.sellingPriceInPaisa is int && d.sellingPriceInPaisa >= 0 && d.sellingPriceInPaisa <= 1000000000; }
     function partKeys() { return ['name','sku','onHandQuantity','reorderThreshold','sellingPriceInPaisa']; }
     match /inventoryParts/{id} {
-      allow read: if staff();
+      allow read: if staff() || tech();
       allow create, update: if owner() && fields(partKeys(),partKeys()) && partOK(request.resource.data);
       allow delete: if owner();
+    }
+    function paidTicket(id) { return get(/databases/$(database)/documents/repairTickets/$(id)); }
+    match /repairPayments/{id} {
+      allow get: if staff() || (customer() && paidTicket(id).data.customerUid == request.auth.uid);
+      allow list: if false;
+      allow create: if staff() && fields(['ticketId','customerUid','amountPaisa','method','recordedBy','paidAt'],['ticketId','customerUid','amountPaisa','method','recordedBy','paidAt'])
+        && request.resource.data.ticketId == id && request.resource.data.recordedBy == request.auth.uid
+        && request.resource.data.paidAt == request.time && request.resource.data.method in ['cash','bank_transfer','other']
+        && paidTicket(id).data.status == 'delivered' && paidTicket(id).data.approvalStatus == 'approved'
+        && request.resource.data.customerUid == paidTicket(id).data.customerUid
+        && request.resource.data.amountPaisa is int && request.resource.data.amountPaisa >= 0
+        && request.resource.data.amountPaisa == paidTicket(id).data.estimatePaisa;
+      allow update, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }

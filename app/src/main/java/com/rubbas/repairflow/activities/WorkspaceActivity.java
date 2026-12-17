@@ -20,7 +20,13 @@ import java.util.*;
 public class WorkspaceActivity extends FlowActivity {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private String uid, role, name, section="home";
-    private LinearLayout nav, content;
+    private LinearLayout nav, content, tabs;
+    private List<DocumentSnapshot> visibleTickets = new ArrayList<>();
+    private String repairFilter = "all", repairSearch = "";
+    private int listVersion;
+    private boolean repairListReady;
+    private String photoTicketId;
+    private final androidx.activity.result.ActivityResultLauncher<String> photoPicker=registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri->{String id=photoTicketId;photoTicketId=null;if(uri!=null&&id!=null)attachEvidence(id,uri);});
     private TextView heading, subtitle;
     private ListenerRegistration subscription, profileSubscription;
     private boolean busy;
@@ -41,18 +47,18 @@ public class WorkspaceActivity extends FlowActivity {
     }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); safeContent(R.layout.activity_rf_workspace);
-        nav=findViewById(R.id.flow_nav);content=findViewById(R.id.flow_content);
+        nav=findViewById(R.id.flow_nav);content=findViewById(R.id.flow_content);tabs=findViewById(R.id.flow_tabs);
         heading=findViewById(R.id.flow_heading);subtitle=findViewById(R.id.flow_subtitle);
-        if(state!=null) { section=state.getString("section","home"); invoiceLines=state.getStringArray("invoiceLines"); pickupTicketId=state.getString("pickupTicketId"); }
-        findViewById(R.id.flow_theme).setOnClickListener(v->toggleTheme());
-        findViewById(R.id.flow_logout).setOnClickListener(v->signOut());
+        if(state!=null) { section=state.getString("section","home"); invoiceLines=state.getStringArray("invoiceLines"); pickupTicketId=state.getString("pickupTicketId"); photoTicketId=state.getString("photoTicketId"); repairFilter=state.getString("repairFilter","all"); repairSearch=state.getString("repairSearch",""); }
+        findViewById(R.id.flow_bell).setOnClickListener(v->show("notifications"));
+        findViewById(R.id.flow_profile).setOnClickListener(v->show("profile"));
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){public void handleOnBackPressed(){if(role!=null&&!section.equals("home"))show("home");else finish();}});
         FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
         if(u==null){signOut();return;} uid=u.getUid();loadProfile();
     }
-    @Override protected void onSaveInstanceState(Bundle b){b.putString("section",section);b.putStringArray("invoiceLines",invoiceLines);b.putString("pickupTicketId",pickupTicketId);super.onSaveInstanceState(b);}
+    @Override protected void onSaveInstanceState(Bundle b){b.putString("section",section);b.putStringArray("invoiceLines",invoiceLines);b.putString("pickupTicketId",pickupTicketId);b.putString("photoTicketId",photoTicketId);b.putString("repairFilter",repairFilter);b.putString("repairSearch",repairSearch);super.onSaveInstanceState(b);}
     private void signOut(){stopList();if(profileSubscription!=null){profileSubscription.remove();profileSubscription=null;}FirebaseAuth.getInstance().signOut();Intent i=new Intent(this,WelcomeActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);}
-    private void stopList(){if(subscription!=null){subscription.remove();subscription=null;}}
+    private void stopList(){listVersion++;if(subscription!=null){subscription.remove();subscription=null;}}
     @Override protected void onDestroy(){stopList();if(profileSubscription!=null)profileSubscription.remove();super.onDestroy();}
     private boolean staff(){return "owner".equals(role)||"reception".equals(role);}
     private boolean owner(){return "owner".equals(role);}
@@ -63,7 +69,7 @@ public class WorkspaceActivity extends FlowActivity {
     private String money(long v){return String.format(Locale.US,"PKR %.2f",v/100.0);}
     private Map<String,Object> map(Object... pairs){Map<String,Object> m=new HashMap<>();for(int i=0;i<pairs.length;i+=2)m.put((String)pairs[i],pairs[i+1]);return m;}
     private void loadProfile(){
-        stopList(); nav.removeAllViews();content.removeAllViews();role=null;
+        stopList(); nav.removeAllViews();content.removeAllViews();tabs.removeAllViews();role=null;
         subtitle.setText("Checking your account and permissions…");
         db.collection("users").document(uid).get(Source.SERVER).addOnCompleteListener(this,t->{
             if(!t.isSuccessful()){subtitle.setText("Could not verify account. Internet access is required.");button(content,"Retry",this::loadProfile);return;}
@@ -89,42 +95,79 @@ public class WorkspaceActivity extends FlowActivity {
         });
     }
     private void button(LinearLayout parent,String label,Runnable action){Button b=(Button)getLayoutInflater().inflate(R.layout.rf_workspace_button,parent,false);b.setText(label);b.setOnClickListener(v->action.run());parent.addView(b);}
-    private void card(LinearLayout parent,String title,String detail,String tag,Runnable action){View v=getLayoutInflater().inflate(R.layout.rf_workspace_card,parent,false);((TextView)v.findViewById(R.id.flow_card_title)).setText(title);((TextView)v.findViewById(R.id.flow_card_detail)).setText(detail);((TextView)v.findViewById(R.id.flow_card_tag)).setText(tag);v.setClickable(action!=null);v.setFocusable(action!=null);if(action!=null)v.setOnClickListener(x->action.run());parent.addView(v);}
+    private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
+    private int color(int resource){return androidx.core.content.ContextCompat.getColor(this,resource);}
+    private TextView text(String value,int size,int tint,boolean bold){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color(tint));t.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(this,bold?R.font.jakarta_bold:R.font.jakarta_regular));return t;}
+    private void label(LinearLayout parent,String value){TextView t=text(value,16,R.color.rf_v3_ink,true);t.setPadding(0,dp(18),0,dp(7));parent.addView(t);}
+    private void card(LinearLayout parent,String title,String detail,String tag,Runnable action){
+        View v=getLayoutInflater().inflate(R.layout.rf_workspace_card,parent,false);
+        ((TextView)v.findViewById(R.id.flow_card_title)).setText(title);
+        ((TextView)v.findViewById(R.id.flow_card_detail)).setText(detail);
+        TextView badge=v.findViewById(R.id.flow_card_tag);badge.setText(tag);badge.setVisibility(tag.isEmpty()?View.GONE:View.VISIBLE);
+        String key=tag.toLowerCase(Locale.ROOT).replace(' ','_');int ink=R.color.rf_v3_accent,bg=R.color.rf_v3_pale;
+        if(key.contains("await")||key.contains("low_stock")||key.equals("requested")){ink=R.color.rf_v3_gold;bg=R.color.rf_v3_goldbg;}
+        else if(key.contains("inspection")||key.equals("received")){ink=R.color.rf_v3_blue;bg=R.color.rf_v3_bluebg;}
+        else if(key.contains("repair")||key.contains("testing")){ink=R.color.rf_v3_violet;bg=R.color.rf_v3_violetbg;}
+        else if(key.contains("cancel")||key.contains("unrepairable")){ink=R.color.rf_v3_red;bg=R.color.rf_v3_redbg;}
+        android.graphics.drawable.GradientDrawable pill=new android.graphics.drawable.GradientDrawable();pill.setColor(color(bg));pill.setCornerRadius(dp(12));badge.setBackground(pill);badge.setTextColor(color(ink));
+        android.widget.ImageView icon=v.findViewById(R.id.flow_card_icon);icon.setImageResource(section.equals("inventory")?R.drawable.rf_v3_ic_box:section.equals("customers")||section.equals("staff")||section.equals("profile")?R.drawable.rf_v3_ic_user:section.equals("notifications")?R.drawable.rf_v3_ic_bell:section.equals("devices")||section.equals("repairs")||section.equals("home")?R.drawable.rf_v3_ic_phone:R.drawable.rf_v3_ic_clipboard);
+        v.findViewById(R.id.flow_card_arrow).setVisibility(action==null?View.GONE:View.VISIBLE);v.setClickable(action!=null);v.setFocusable(action!=null);if(action!=null)v.setOnClickListener(x->action.run());parent.addView(v);
+    }
+    private void tab(String page,String title,int icon,Runnable action){View v=getLayoutInflater().inflate(R.layout.rf_v3_nav_item,tabs,false);TextView t=v.findViewById(R.id.v3_nav_label);android.widget.ImageView i=v.findViewById(R.id.v3_nav_icon);boolean active=section.equals(page);t.setText(title);int c=color(active?R.color.rf_v3_accent:R.color.rf_v3_muted);t.setTextColor(c);i.setImageResource(icon);i.setColorFilter(c);if(active)i.setBackgroundResource(R.drawable.rf_v3_pill);v.setContentDescription(title+(active?", selected":""));v.setOnClickListener(x->action.run());tabs.addView(v);}
+    private void assistant(){startActivity(new Intent(this,RepairAssistantActivity.class));}
+    private void buildTabs(){tabs.removeAllViews();tab("home","Home",R.drawable.rf_v3_ic_home,()->show("home"));tab("repairs","Repairs",R.drawable.rf_v3_ic_clipboard,()->show("repairs"));
+        if(staff())tab("devices","Intake",R.drawable.rf_v3_ic_plus,()->show("devices"));else if(tech())tab("inventory","Parts",R.drawable.rf_v3_ic_box,()->show("inventory"));else tab("devices","Devices",R.drawable.rf_v3_ic_phone,()->show("devices"));
+        if(owner())tab("analytics","Insights",R.drawable.rf_v3_ic_chart,()->show("analytics"));else if(staff())tab("inventory","Stock",R.drawable.rf_v3_ic_box,()->show("inventory"));else tab("assistant","Assistant",R.drawable.rf_v3_ic_sparkle,this::assistant);
+        tab("profile","Profile",R.drawable.rf_v3_ic_user,()->show("profile"));}
     private void show(String page){
-        if(role==null)return;stopList();section=page;nav.removeAllViews();content.removeAllViews();
-        heading.setText(page.equals("home")?pretty(role.equals("reception")?"receptionist":role)+" workspace":pretty(page));
-        subtitle.setText("Hello, "+name+" • "+pretty(role));
-        if(!page.equals("home"))button(nav,"Back to dashboard",()->show("home"));
+        if(role==null)return;
+        if((page.equals("customers")&&!staff())||(page.equals("devices")&&tech())||(page.equals("inventory")&&!staff()&&!tech())||(page.equals("staff")&&!owner())||(page.equals("analytics")&&!owner()))page="home";
+        stopList();section=page;nav.removeAllViews();content.removeAllViews();visibleTickets.clear();repairListReady=false;
+        ((TextView)findViewById(R.id.flow_role)).setText(pretty("reception".equals(role)?"receptionist":role)+" workspace");
+        String title=pretty(page), sub="Live workshop records";
         switch(page){
-            case "customers": if(staff())customers();else show("home");break;
-            case "devices": if(staff()||role.equals("customer"))devices();else show("home");break;
-            case "repairs":repairs();break;
-            case "inventory":if(staff())inventory();else show("home");break;
-            case "staff":if(owner())staffPage();else show("home");break;
-            default:section="home";home();break;
+            case "home":title=owner()?"Your workshop, under control.":tech()?"Ready for the bench?":"Hi, "+(name.isEmpty()?"there":name)+"!";sub=owner()?"Track repairs, technicians and parts in one place.":tech()?"Your assigned jobs and progress, in one place.":staff()?"Make every check-in and handover effortless.":"Follow your device’s progress anytime.";break;
+            case "repairs":title=tech()?"Assigned repairs":staff()?"Repair board":"My repairs";sub="Find, filter and manage repair progress.";break;
+            case "devices":title=staff()?"Device intake":"My devices";sub="Register devices and manage linked records.";break;
+            case "inventory":title="Inventory";sub="Track parts, availability and reorder thresholds.";break;
+            case "analytics":title="Workshop insights";sub="Live figures from authorized repair records.";break;
+            case "notifications":title="Activity & alerts";sub="Current repair updates and actions that need attention.";break;
+            case "profile":title="My profile";sub="Account, appearance and preferences.";break;
+            case "staff":title="Staff directory";sub="Registered workshop team.";break;
+            case "customers":title="Customers";sub="Customer records and contact details.";break;
         }
+        heading.setText(title);subtitle.setText(sub);buildTabs();((android.widget.ScrollView)findViewById(R.id.flow_scroll)).scrollTo(0,0);
+        switch(page){case "customers":customers();break;case "devices":devices();break;case "repairs":repairs();break;case "inventory":inventory();break;case "staff":staffPage();break;case "analytics":analytics();break;case "notifications":notifications();break;case "profile":profile();break;default:section="home";home();break;}
     }
+    private void hero(String kicker,String title,String detail,String cta,Runnable action){View v=getLayoutInflater().inflate(R.layout.rf_v3_hero_card,nav,false);((TextView)v.findViewById(R.id.v3_hero_kicker)).setText(kicker);((TextView)v.findViewById(R.id.v3_hero_title)).setText(title);((TextView)v.findViewById(R.id.v3_hero_body)).setText(detail);Button b=v.findViewById(R.id.v3_hero_action);b.setText(cta);b.setOnClickListener(x->action.run());nav.addView(v);}
+    private void shortcuts(LinearLayout parent,String[] names,int[] icons,Runnable[] actions){LinearLayout row=new LinearLayout(this);row.setGravity(android.view.Gravity.TOP);for(int n=0;n<names.length;n++){LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(android.view.Gravity.CENTER);tile.setPadding(dp(3),dp(9),dp(3),dp(9));android.widget.ImageView i=new android.widget.ImageView(this);i.setImageResource(icons[n]);i.setColorFilter(color(R.color.rf_v3_accent));i.setBackgroundResource(R.drawable.rf_v3_card);i.setPadding(dp(13),dp(13),dp(13),dp(13));tile.addView(i,new LinearLayout.LayoutParams(dp(50),dp(50)));TextView t=text(names[n],11,R.color.rf_v3_ink,true);t.setGravity(android.view.Gravity.CENTER);t.setPadding(0,dp(7),0,0);tile.addView(t,new LinearLayout.LayoutParams(-1,-2));final Runnable a=actions[n];tile.setOnClickListener(v->a.run());tile.setFocusable(true);row.addView(tile,new LinearLayout.LayoutParams(0,-2,1));}parent.addView(row);}
+    private void metrics(LinearLayout parent,String[] names,long[] values){LinearLayout row=new LinearLayout(this);for(int n=0;n<names.length;n++){LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(dp(11),dp(12),dp(9),dp(12));cell.setBackgroundResource(R.drawable.rf_v3_card);TextView tag=text(names[n],11,R.color.rf_v3_muted,true);cell.addView(tag);TextView value=text(Long.toString(values[n]),24,R.color.rf_v3_ink,true);value.setPadding(0,dp(7),0,0);cell.addView(value);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(n>0)lp.leftMargin=dp(8);row.addView(cell,lp);}LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);parent.addView(row,lp);}
+    private boolean closed(DocumentSnapshot d){return Arrays.asList("delivered","cancelled","unrepairable").contains(str(d,"status"));}
     private void home(){
-        if(staff()){
-            card(nav,"Customer records","Register and update repair clients","CUSTOMERS",()->show("customers"));
-            card(nav,"Device intake","Manage linked devices","DEVICES",()->show("devices"));
-            card(nav,"Repair tickets","Create, assign and track jobs","REPAIRS",()->show("repairs"));
-            card(nav,"Parts inventory","Stock quantities and prices","INVENTORY",()->show("inventory"));
-            if(owner())card(nav,"Staff directory","View staff accounts and assigned roles","TEAM",()->show("staff"));
-        }else if(tech())card(nav,"Assigned repairs","Diagnose and update your assigned jobs","MY JOBS",()->show("repairs"));
-        else {card(nav,"Track my repairs","Status, estimate and approval","MY REPAIRS",()->show("repairs"));card(nav,"My devices","Register and view your devices","DEVICES",()->show("devices"));}
-        card(nav,"RepairFlow AI Assistant","Ask about repairs, estimates and pickup","LOCAL AI",()->startActivity(new Intent(this,RepairAssistantActivity.class)));
-        card(nav,"My profile","Update your name and phone","ACCOUNT",this::editProfile);
-        listen(ticketQuery(),docs->{long active=0,ready=0,closed=0;for(DocumentSnapshot d:docs){String s=str(d,"status");if(s.equals("ready_for_pickup"))ready++;if(Arrays.asList("delivered","cancelled","unrepairable").contains(s))closed++;else active++;}card(content,"Live repair overview",active+" active • "+ready+" ready for pickup\n"+closed+" closed","TOTAL "+docs.size(),()->show("repairs"));});
+        if(owner())hero("REPAIRFLOW · LIVE OPERATIONS","Repairs in motion.","A connected workbench for smarter service delivery.","New repair ticket",()->show("repairs"));
+        else if(staff())hero("RECEPTION WORKSPACE","Every handoff, handled.","Create job cards, track approvals and prepare pickup.","Register new device",()->show("devices"));
+        else if(tech())hero("TECHNICIAN WORKSPACE","Fix with confidence.","Inspections, parts and progress, organized in one place.","See assigned repairs",()->show("repairs"));
+        else hero("YOUR DEVICE · IN GOOD HANDS","We’ve got this.","Follow each step, review estimates and plan your pickup.","Track my repair",()->show("repairs"));
+        listen(ticketQuery(),docs->{long active=0,ready=0,approval=0;for(DocumentSnapshot d:docs){String st=str(d,"status");if(st.equals("ready_for_pickup"))ready++;else if(!closed(d))active++;if(st.equals("awaiting_approval"))approval++;}metrics(content,new String[]{"Active jobs","Approvals","Pickup ready"},new long[]{active,approval,ready});label(content,"Quick actions");
+            if(staff())shortcuts(content,new String[]{"New intake","Customers","Inventory","Assistant"},new int[]{R.drawable.rf_v3_ic_plus,R.drawable.rf_v3_ic_users,R.drawable.rf_v3_ic_box,R.drawable.rf_v3_ic_sparkle},new Runnable[]{()->show("devices"),()->show("customers"),()->show("inventory"),this::assistant});
+            else if(tech())shortcuts(content,new String[]{"My jobs","Parts stock","Activity","Assistant"},new int[]{R.drawable.rf_v3_ic_clipboard,R.drawable.rf_v3_ic_box,R.drawable.rf_v3_ic_bell,R.drawable.rf_v3_ic_sparkle},new Runnable[]{()->show("repairs"),()->show("inventory"),()->show("notifications"),this::assistant});
+            else shortcuts(content,new String[]{"Repair status","Estimates","Pickup pass","Assistant"},new int[]{R.drawable.rf_v3_ic_clipboard,R.drawable.rf_v3_ic_wallet,R.drawable.rf_v3_ic_scan,R.drawable.rf_v3_ic_sparkle},new Runnable[]{()->openFiltered("all"),()->openFiltered("awaiting_approval"),()->openFiltered("ready_for_pickup"),this::assistant});
+            if(owner())button(content,"Staff directory",()->show("staff"));label(content,staff()?"Recent repairs":tech()?"Your assigned repairs":"Your repair activity");int count=0;for(DocumentSnapshot d:docs){if(count++>=5)break;repairCard(content,d);}if(docs.isEmpty())card(content,"No repairs yet","New repair records will appear here.","",()->show("repairs"));button(content,"View all repairs",()->show("repairs"));});
     }
+    private void openFiltered(String value){repairFilter=value;repairSearch="";show("repairs");}
+    private void repairCard(LinearLayout parent,DocumentSnapshot d){card(parent,str(d,"deviceLabel"),str(d,"reportedIssue")+"\nTicket: "+d.getId()+"\nEstimate: "+money(num(d,"estimatePaisa")),pretty(str(d,"status")),()->repairDetails(d));}
+    private void profile(){FirebaseUser account=FirebaseAuth.getInstance().getCurrentUser();if(account==null){signOut();return;}card(content,name,pretty(role)+" · "+account.getEmail(),"SIGNED IN",this::editProfile);label(content,"Preferences");card(content,"Appearance","Switch light / dark theme","THEME",this::toggleTheme);card(content,"Activity & alerts","View repair updates and reminders","ACTIVITY",()->show("notifications"));card(content,"RepairFlow AI Assistant","Existing local model; no cloud AI API","AI",this::assistant);if(owner())card(content,"Staff directory","View registered team members","TEAM",()->show("staff"));button(content,"Edit my profile",this::editProfile);button(content,"Sign out",this::signOut);}
+    private void notifications(){listen(ticketQuery(),docs->{int shown=0;for(DocumentSnapshot d:docs){String st=str(d,"status");if(closed(d))continue;String title=st.equals("ready_for_pickup")?"Ready for pickup":st.equals("awaiting_approval")?"Estimate needs approval":pretty(st);Date date=d.getDate("updatedAt");card(content,title,str(d,"deviceLabel")+" · "+(date==null?"Time unavailable":java.text.DateFormat.getDateTimeInstance().format(date)),"CURRENT STATUS",()->repairDetails(d));shown++;}if(shown==0)card(content,"You're all caught up","No open repair updates.","",null);});}
+    private void analytics(){listen(ticketQuery(),docs->{long active=0,ready=0,completed=0,approved=0;Map<String,Integer> counts=new LinkedHashMap<>();for(String st:new String[]{"requested","received","under_inspection","awaiting_approval","approved","in_repair","awaiting_parts","quality_testing","ready_for_pickup","delivered","cancelled","unrepairable"})counts.put(st,0);for(DocumentSnapshot d:docs){String st=str(d,"status");counts.put(st,counts.getOrDefault(st,0)+1);if(st.equals("ready_for_pickup"))ready++;else if(st.equals("delivered"))completed++;else if(!closed(d))active++;if(str(d,"approvalStatus").equals("approved"))approved+=num(d,"estimatePaisa");}card(content,"Approved estimate value",money(approved)+"\nNot actual received revenue.","LIVE ESTIMATES",null);metrics(content,new String[]{"Total jobs","In progress","Ready"},new long[]{docs.size(),active,ready});label(content,"Current job distribution");int max=Math.max(1,Collections.max(counts.values()));for(Map.Entry<String,Integer> e:counts.entrySet()){TextView t=text(pretty(e.getKey())+"  ·  "+e.getValue(),12,R.color.rf_v3_ink,true);t.setPadding(0,dp(9),0,dp(4));content.addView(t);android.widget.ProgressBar bar=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(max);bar.setProgress(e.getValue());bar.setProgressTintList(android.content.res.ColorStateList.valueOf(color(R.color.rf_v3_accent)));content.addView(bar,new LinearLayout.LayoutParams(-1,dp(10)));}card(content,"Completed repairs",Long.toString(completed),"DELIVERED",null);button(content,"View team",()->show("staff"));});}
     private Query ticketQuery(){CollectionReference c=db.collection("repairTickets");return staff()?c: c.whereEqualTo(tech()?"assignedTechnicianId":"customerUid",uid);}
     interface Docs {void accept(List<DocumentSnapshot> docs);}
     private void listen(Query q,Docs action){
         card(content,"Loading records…","Connecting to Firestore","",null);
-        subscription=q.addSnapshotListener(MetadataChanges.INCLUDE,(s,e)->{if(isFinishing()||isDestroyed())return;content.removeAllViews();if(e!=null){card(content,"Could not load records",e.getMessage(),"RETRY",()->show(section));return;}
-            if(s==null)return;if(s.getMetadata().isFromCache() || s.getMetadata().hasPendingWrites()){card(content,"Connecting or syncing","Waiting for server-confirmed records.","SYNC",null);return;}
-            if(s.isEmpty())card(content,"No records yet","New records will appear here.","",null);
-            List<DocumentSnapshot> list=new ArrayList<>(s.getDocuments());Collections.reverse(list);action.accept(list);
+        final int version=listVersion;
+        subscription=q.addSnapshotListener(MetadataChanges.INCLUDE,(s,e)->{if(isFinishing()||isDestroyed()||version!=listVersion)return;content.removeAllViews();if(e!=null){repairListReady=false;visibleTickets.clear();card(content,"Could not load records",e.getMessage(),"RETRY",()->show(section));return;}
+            if(s==null)return;if(s.getMetadata().isFromCache() || s.getMetadata().hasPendingWrites()){repairListReady=false;visibleTickets.clear();card(content,"Connecting or syncing","Waiting for server-confirmed records.","SYNC",null);return;}
+            if(s.isEmpty()&&!Arrays.asList("home","repairs","notifications","analytics","inventory").contains(section))card(content,"No records yet","New records will appear here.","",null);
+            List<DocumentSnapshot> list=new ArrayList<>(s.getDocuments());list.sort((a,b)->{Date x=a.getDate("updatedAt"),y=b.getDate("updatedAt");if(x==null)x=a.getDate("createdAt");if(y==null)y=b.getDate("createdAt");return Long.compare(y==null?0:y.getTime(),x==null?0:x.getTime());});action.accept(list);
         });
     }
     private void save(com.google.android.gms.tasks.Task<Void> task,Runnable after){
@@ -193,7 +236,26 @@ public class WorkspaceActivity extends FlowActivity {
     private void repairs(){
         if(staff())button(nav,"+ New repair ticket",()->pick("Select device",db.collection("devices"),"model",this::newTicket));
         if("customer".equals(role))button(nav,"+ Request a repair",()->pick("Choose your registered device",db.collection("devices").whereEqualTo("customerUid",uid),"model",this::requestOwnRepair));
-        listen(ticketQuery(),docs->{for(DocumentSnapshot d:docs)card(content,str(d,"deviceLabel"),str(d,"reportedIssue")+"\nTicket: "+d.getId()+"\nEstimate: "+money(num(d,"estimatePaisa")),pretty(str(d,"status")),()->ticketActions(d));});
+        EditText search=new EditText(this);search.setSingleLine();search.setTextSize(14);search.setHint("Search device, issue or ticket");search.setTextColor(color(R.color.rf_v3_ink));search.setHintTextColor(color(R.color.rf_v3_muted));search.setPadding(dp(13),dp(10),dp(13),dp(10));search.setBackgroundResource(R.drawable.rf_v3_card);search.setText(repairSearch);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.topMargin=dp(10);nav.addView(search,sp);
+        String[] filters={"all","requested","received","under_inspection","awaiting_approval","approved","in_repair","awaiting_parts","quality_testing","ready_for_pickup","delivered","cancelled","unrepairable"};
+        android.widget.HorizontalScrollView scroll=new android.widget.HorizontalScrollView(this);scroll.setHorizontalScrollBarEnabled(false);LinearLayout chips=new LinearLayout(this);scroll.addView(chips);nav.addView(scroll);List<TextView> choices=new ArrayList<>();
+        for(String f:filters){TextView t=text(pretty(f),12,R.color.rf_v3_muted,true);t.setGravity(android.view.Gravity.CENTER);t.setPadding(dp(13),dp(10),dp(13),dp(10));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.topMargin=dp(9);lp.bottomMargin=dp(6);lp.rightMargin=dp(6);chips.addView(t,lp);choices.add(t);styleChip(t,f.equals(repairFilter));t.setOnClickListener(v->{repairFilter=f;for(int n=0;n<filters.length;n++)styleChip(choices.get(n),filters[n].equals(f));renderRepairList();});}
+        search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence x,int st,int c,int a){}public void onTextChanged(CharSequence x,int st,int before,int c){repairSearch=x.toString();renderRepairList();}public void afterTextChanged(android.text.Editable e){}});
+        listen(ticketQuery(),docs->{visibleTickets=new ArrayList<>(docs);repairListReady=true;renderRepairList();});
+    }
+    private void styleChip(TextView t,boolean active){t.setBackgroundResource(active?R.drawable.rf_v3_pill:R.drawable.rf_v3_card);t.setTextColor(color(active?R.color.rf_v3_accent:R.color.rf_v3_muted));}
+    private void renderRepairList(){if(!section.equals("repairs")||!repairListReady)return;content.removeAllViews();String term=repairSearch.toLowerCase(Locale.ROOT).trim();int count=0;for(DocumentSnapshot d:visibleTickets){if(!repairFilter.equals("all")&&!str(d,"status").equals(repairFilter))continue;if(!(str(d,"deviceLabel")+" "+str(d,"reportedIssue")+" "+d.getId()).toLowerCase(Locale.ROOT).contains(term))continue;repairCard(content,d);count++;}if(count==0)card(content,"No matching repairs","Try another status or search term.","",null);}
+    private void repairDetails(DocumentSnapshot d){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(4),dp(18),dp(20));
+        card(panel,str(d,"deviceLabel"),str(d,"reportedIssue")+"\nTicket: "+d.getId(),pretty(str(d,"status")),null);
+        label(panel,"Repair progress");String current=str(d,"status");String[] steps={"requested","received","under_inspection","awaiting_approval","approved","in_repair","quality_testing","ready_for_pickup","delivered"};int position=Arrays.asList(steps).indexOf(current);if(current.equals("awaiting_parts"))position=5;
+        for(int i=0;i<steps.length;i++){String mark=i==position?"●  ":"○  ";TextView line=text(mark+pretty(steps[i])+(i==position?"  ·  Current":""),13,i==position?R.color.rf_v3_accent:R.color.rf_v3_muted,i==position);line.setPadding(dp(9),dp(7),0,dp(7));panel.addView(line);}if(current.equals("awaiting_parts")||position<0)panel.addView(text("Actual status: "+pretty(current),13,R.color.rf_v3_accent,true));panel.addView(text("Workflow guide; actual recorded changes appear below.",11,R.color.rf_v3_muted,false));
+        label(panel,"Recorded status changes");LinearLayout history=new LinearLayout(this);history.setOrientation(LinearLayout.VERTICAL);panel.addView(history);history.addView(text("Loading verified history…",12,R.color.rf_v3_muted,false));d.getReference().collection("statusEvents").orderBy("at",Query.Direction.DESCENDING).limit(30).get(Source.SERVER).addOnSuccessListener(this,result->{history.removeAllViews();if(result.isEmpty())history.addView(text("No recorded transition history yet. Older tickets were not backfilled.",12,R.color.rf_v3_muted,false));for(DocumentSnapshot event:result.getDocuments()){Date at=event.getDate("at");TextView item=text(pretty(str(event,"from"))+" → "+pretty(str(event,"to"))+"\n"+(at==null?"Time unavailable":java.text.DateFormat.getDateTimeInstance().format(at)),12,R.color.rf_v3_ink,false);item.setPadding(0,dp(6),0,dp(6));history.addView(item);}}).addOnFailureListener(this,e->{history.removeAllViews();history.addView(text("Could not load history.",12,R.color.rf_v3_muted,false));});
+        label(panel,"Repair estimate");card(panel,money(num(d,"estimatePaisa")),"Approval: "+pretty(str(d,"approvalStatus"))+"\nExpected completion: "+pretty(str(d,"eta")),"ESTIMATE",null);
+        label(panel,"Inspection notes");card(panel,"Inspection checklist",Long.bitCount(num(d,"inspectionChecks"))+" of 4 checks recorded","CHECKLIST",null);card(panel,"Reported condition",str(d,"physicalCondition").isEmpty()?"Not recorded":str(d,"physicalCondition"),"",null);card(panel,"Diagnosis",str(d,"diagnosis").isEmpty()?"Not recorded":str(d,"diagnosis"),"",null);
+        button(panel,"View photo evidence",()->viewEvidence(d));
+        if(current.equals("ready_for_pickup")||current.equals("delivered")){label(panel,"Collection & warranty");card(panel,current.equals("delivered")?"Device delivered":"Secure pickup","30-day repair service policy. Pickup verification is required before handover.",pretty(current),null);}
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(panel);AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Repair details").setView(scroll).setNegativeButton("Close",null).setPositiveButton("Actions",(a,b)->ticketActions(d)).create();dialog.show();
     }
     private void newTicket(DocumentSnapshot device){form("New repair ticket",new String[]{"Reported issue","Physical condition","Expected completion (optional)"},new String[]{"","",""},v->{if(!required(v[0]))return false;DocumentReference ref=db.collection("repairTickets").document();save(ref.set(map("ticketId",ref.getId(),"customerUid",str(device,"customerUid"),"customerId",str(device,"customerId"),"deviceId",device.getId(),"deviceLabel",str(device,"brand")+" "+str(device,"model"),"reportedIssue",v[0],"physicalCondition",v[1],"eta",v[2],"status","received","assignedTechnicianId","","createdBy",uid,"diagnosis","","estimatePaisa",0L,"approvalStatus","draft","createdAt",FieldValue.serverTimestamp(),"updatedAt",FieldValue.serverTimestamp())),null);return true;});}
     private void requestOwnRepair(DocumentSnapshot device){
@@ -209,7 +271,7 @@ public class WorkspaceActivity extends FlowActivity {
         labels.add("View complete details");actions.add(()->new AlertDialog.Builder(this).setTitle(str(d,"deviceLabel")).setMessage("Ticket: "+d.getId()+"\nStatus: "+pretty(str(d,"status"))+"\nIssue: "+str(d,"reportedIssue")+"\nCondition: "+str(d,"physicalCondition")+"\nDiagnosis (customer-visible): "+str(d,"diagnosis")+"\nExpected completion: "+str(d,"eta")+"\nEstimate: "+money(num(d,"estimatePaisa"))+"\nApproval: "+pretty(str(d,"approvalStatus"))).setPositiveButton("Close",null).show());
         boolean closed=Arrays.asList("delivered","cancelled","unrepairable").contains(str(d,"status"));
         if(staff()&&!closed){labels.add("Edit issue / condition / ETA");actions.add(()->form("Repair details",new String[]{"Issue","Condition","Expected completion"},new String[]{str(d,"reportedIssue"),str(d,"physicalCondition"),str(d,"eta")},v->{if(!required(v[0]))return false;updateTicket(d,map("reportedIssue",v[0],"physicalCondition",v[1],"eta",v[2]));return true;}));labels.add("Assign technician");actions.add(()->pick("Select technician",db.collection("users").whereEqualTo("role","technician"),"name",u->updateTicket(d,map("assignedTechnicianId",u.getId()))));}
-        if((staff()||tech())&&!closed){labels.add("Record diagnosis");actions.add(()->form("Customer-visible diagnosis",new String[]{"Diagnosis"},new String[]{str(d,"diagnosis")},v->{if(!required(v[0]))return false;updateTicket(d,map("diagnosis",v[0]));return true;}));labels.add("Update repair status");actions.add(()->status(d));}
+        if((staff()||tech())&&!closed){labels.add("Inspection checklist");actions.add(()->inspection(d));labels.add("Attach / replace photo evidence");actions.add(()->{photoTicketId=d.getId();photoPicker.launch("image/*");});labels.add("Record diagnosis");actions.add(()->form("Customer-visible diagnosis",new String[]{"Diagnosis"},new String[]{str(d,"diagnosis")},v->{if(!required(v[0]))return false;updateTicket(d,map("diagnosis",v[0]));return true;}));labels.add("Update repair status");actions.add(()->status(d));}
         if(staff()&&!closed&&Arrays.asList("received","under_inspection","awaiting_approval").contains(str(d,"status"))){labels.add("Send estimate for approval");actions.add(()->form("Estimate",new String[]{"Total amount in PKR"},new String[]{""},v->{try{long p=new java.math.BigDecimal(v[0]).movePointRight(2).longValueExact();if(p<0||p>1000000000L)throw new ArithmeticException();updateTicket(d,map("estimatePaisa",p,"approvalStatus","sent","status","awaiting_approval"));return true;}catch(Exception e){message("Enter a valid non-negative amount (up to two decimal places).");return false;}}));}
         if(role.equals("customer")&&str(d,"status").equals("awaiting_approval")&&str(d,"approvalStatus").equals("sent")){labels.add("Approve estimate");actions.add(()->confirm("Approve "+money(num(d,"estimatePaisa")),()->updateTicket(d,map("approvalStatus","approved","status","approved"))));labels.add("Decline estimate");actions.add(()->confirm("Decline estimate",()->updateTicket(d,map("approvalStatus","declined","status","under_inspection"))));}
         if(owner()&&str(d,"status").equals("cancelled")){labels.add("Delete cancelled ticket");actions.add(()->confirm("Permanently delete cancelled ticket",()->save(d.getReference().delete(),null)));}
@@ -218,20 +280,47 @@ public class WorkspaceActivity extends FlowActivity {
             if(staff()){labels.add("Scan pickup QR");actions.add(()->scanPickup(d));labels.add("Enter pickup code");actions.add(()->form("Verify pickup",new String[]{"16-character code from customer"},new String[]{""},v->{String code=v[0].replace("-","").replace(" ","").toUpperCase(Locale.ROOT);if(!code.matches("[0-9A-F]{16}")){message("Enter the complete pickup code.");return false;}verifyPickup(d.getId(),code);return true;}));}
         }
         if("delivered".equals(str(d,"status"))&&(staff()||"customer".equals(role))){
-            labels.add("Warranty details");actions.add(()->showWarranty(d));
+            labels.add("Warranty details");actions.add(()->showWarranty(d));labels.add("Warranty claim");actions.add(()->warrantyClaim(d));
             labels.add("Payment / PDF receipt");actions.add(()->paymentDetails(d));
         }
         options("Repair ticket",labels.toArray(new String[0]),i->actions.get(i).run());
+    }
+    private void inspection(DocumentSnapshot d){
+        String[] checks={"Physical condition recorded","Customer-reported issue confirmed","Component diagnosis completed","Final safety and functionality checks"};boolean[] selected=new boolean[4];long mask=num(d,"inspectionChecks");for(int n=0;n<4;n++)selected[n]=(mask&(1L<<n))!=0;
+        new AlertDialog.Builder(this).setTitle("Device inspection").setMultiChoiceItems(checks,selected,(dialog,which,checked)->selected[which]=checked).setNegativeButton("Cancel",null).setPositiveButton("Save",(dialog,which)->{long value=0;for(int n=0;n<4;n++)if(selected[n])value|=1L<<n;updateTicket(d,map("inspectionChecks",value));}).show();
     }
     private void status(DocumentSnapshot d){String old=str(d,"status");List<String> next=new ArrayList<>();switch(old){case "requested":if(staff())next.add("received");break;case "received":next.add("under_inspection");break;case "under_inspection":next.add("unrepairable");break;case "approved":next.add("in_repair");break;case "in_repair":next.add("awaiting_parts");next.add("quality_testing");break;case "awaiting_parts":next.add("in_repair");break;case "quality_testing":next.add("in_repair");next.add("ready_for_pickup");break;case "ready_for_pickup":if(staff()){message("Use Scan pickup QR or Enter pickup code to deliver the device.");return;}break;}if(staff())next.add("cancelled");if(next.isEmpty()){message("No status changes are available.");return;}String[] display=new String[next.size()];for(int i=0;i<display.length;i++)display[i]=pretty(next.get(i));options("Change status",display,i->updateTicket(d,map("status",next.get(i))));}
     private void updateTicket(DocumentSnapshot d,Map<String,Object> m){
         if(busy)return;
         m.put("updatedAt",FieldValue.serverTimestamp());
+        DocumentReference event=d.getReference().collection("statusEvents").document();
         save(db.runTransaction(tx->{DocumentSnapshot current=tx.get(d.getReference());
             if(!current.exists() || !Objects.equals(current.get("updatedAt"),d.get("updatedAt"))) throw new FirebaseFirestoreException("Ticket has changed. Reopen the latest record.", FirebaseFirestoreException.Code.ABORTED);
-            tx.update(d.getReference(),m);return null;
+            tx.update(d.getReference(),m);if(m.containsKey("status")&&!Objects.equals(m.get("status"),str(current,"status")))tx.set(event,map("from",str(current,"status"),"to",m.get("status"),"at",FieldValue.serverTimestamp(),"actor",uid));return null;
         }),null);
     }
+    private void attachEvidence(String id,android.net.Uri uri){
+        if(busy||role==null||(!staff()&&!tech())){message("Sign in as authorized staff before attaching evidence.");return;}busy=true;String actor=uid;
+        new Thread(()->{try{
+            android.graphics.BitmapFactory.Options bounds=new android.graphics.BitmapFactory.Options();bounds.inJustDecodeBounds=true;
+            try(java.io.InputStream stream=getContentResolver().openInputStream(uri)){android.graphics.BitmapFactory.decodeStream(stream,null,bounds);}
+            if(bounds.outWidth<1||bounds.outHeight<1)throw new java.io.IOException("Invalid image");
+            int sample=1;while(Math.max(bounds.outWidth,bounds.outHeight)/sample>1000)sample*=2;
+            android.graphics.BitmapFactory.Options opts=new android.graphics.BitmapFactory.Options();opts.inSampleSize=sample;
+            android.graphics.Bitmap bitmap;try(java.io.InputStream stream=getContentResolver().openInputStream(uri)){bitmap=android.graphics.BitmapFactory.decodeStream(stream,null,opts);}if(bitmap==null)throw new java.io.IOException("Image cannot be opened");
+            int max=Math.max(bitmap.getWidth(),bitmap.getHeight());if(max>640){android.graphics.Bitmap smaller=android.graphics.Bitmap.createScaledBitmap(bitmap,Math.max(1,bitmap.getWidth()*640/max),Math.max(1,bitmap.getHeight()*640/max),true);if(smaller!=bitmap)bitmap.recycle();bitmap=smaller;}
+            java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,75,bytes);if(bytes.size()>150000){bytes.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,45,bytes);}bitmap.recycle();if(bytes.size()>150000)throw new java.io.IOException("Image too large after compression");byte[] data=bytes.toByteArray();
+            runOnUiThread(()->{busy=false;FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();if(isDestroyed()||u==null||!actor.equals(u.getUid()))return;save(db.collection("inspectionEvidence").document(id).set(map("ticketId",id,"image",Blob.fromBytes(data),"updatedBy",actor,"updatedAt",FieldValue.serverTimestamp())),null);});
+        }catch(Exception error){runOnUiThread(()->{busy=false;if(!isDestroyed())message("Photo attachment failed: "+error.getMessage());});}}).start();
+    }
+    private void viewEvidence(DocumentSnapshot d){db.collection("inspectionEvidence").document(d.getId()).get(Source.SERVER).addOnSuccessListener(this,record->{if(!record.exists()){message("No photo evidence attached yet.");return;}Blob blob=record.getBlob("image");if(blob==null){message("Photo unavailable.");return;}byte[] bytes=blob.toBytes();android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length);if(bitmap==null){message("Photo cannot be displayed.");return;}android.widget.ImageView image=new android.widget.ImageView(this);image.setAdjustViewBounds(true);image.setImageBitmap(bitmap);new AlertDialog.Builder(this).setTitle("Inspection evidence").setView(image).setPositiveButton("Close",null).show();}).addOnFailureListener(this,e->message("Unable to load evidence: "+e.getMessage()));}
+    private void warrantyClaim(DocumentSnapshot ticket){DocumentReference ref=db.collection("warrantyClaims").document(ticket.getId());ref.get(Source.SERVER).addOnSuccessListener(this,claim->{if(!claim.exists()){
+        if(!"customer".equals(role)){message("No warranty claim filed for this ticket.");return;}Date delivered=ticket.getDate("deliveredAt");if(delivered==null||System.currentTimeMillis()>=delivered.getTime()+30L*86400000){message("This ticket is outside the recorded warranty period.");return;}
+        form("Submit warranty claim",new String[]{"Describe the recurring issue"},new String[]{""},v->{if(!required(v[0]))return false;save(ref.set(map("ticketId",ticket.getId(),"customerUid",uid,"issue",v[0],"status","submitted","createdAt",FieldValue.serverTimestamp(),"updatedAt",FieldValue.serverTimestamp())),null);return true;});return;}
+        if(staff()&&"submitted".equals(str(claim,"status"))){options("Warranty claim: "+str(claim,"issue"),new String[]{"Mark under review","Decline claim"},i->confirm("Update claim",()->save(ref.update(map("status",i==0?"under_review":"declined","updatedAt",FieldValue.serverTimestamp())),null)));}
+        else if(staff()&&"under_review".equals(str(claim,"status"))){options("Warranty claim: "+str(claim,"issue"),new String[]{"Resolve claim","Decline claim"},i->confirm("Update claim",()->save(ref.update(map("status",i==0?"resolved":"declined","updatedAt",FieldValue.serverTimestamp())),null)));}
+        else new AlertDialog.Builder(this).setTitle("Warranty claim").setMessage(str(claim,"issue")+"\nStatus: "+pretty(str(claim,"status"))).setPositiveButton("Close",null).show();
+    }).addOnFailureListener(this,e->message("Unable to load warranty claim: "+e.getMessage()));}
     private String newPickupCode(){
         byte[] bytes=new byte[8];new java.security.SecureRandom().nextBytes(bytes);
         StringBuilder code=new StringBuilder();for(byte b:bytes)code.append(String.format(Locale.ROOT,"%02X",b&255));return code.toString();
@@ -324,7 +413,7 @@ public class WorkspaceActivity extends FlowActivity {
             pdf.finishPage(page);pdf.writeTo(output);message("PDF receipt saved.");
         }catch(Exception e){message("PDF export failed: "+e.getMessage());}finally{try{pdf.close();}catch(Exception ignored){}}
     }
-    private void inventory(){if(owner())button(nav,"+ Add part",()->partForm(null));listen(db.collection("inventoryParts"),docs->{for(DocumentSnapshot d:docs)card(content,str(d,"name"),"SKU: "+str(d,"sku")+" • Stock: "+num(d,"onHandQuantity")+"\nPrice: "+money(num(d,"sellingPriceInPaisa")),num(d,"onHandQuantity")<=num(d,"reorderThreshold")?"LOW STOCK":"IN STOCK",owner()?()->options(str(d,"name"),new String[]{"Edit part","Delete part"},i->{if(i==0)partForm(d);else confirm("Delete inventory part",()->save(d.getReference().delete(),null));}):null);});}
+    private void inventory(){if(owner())button(nav,"+ Add part",()->partForm(null));listen(db.collection("inventoryParts"),docs->{long total=0,low=0;for(DocumentSnapshot d:docs){total+=num(d,"onHandQuantity");if(num(d,"onHandQuantity")<=num(d,"reorderThreshold"))low++;}metrics(content,new String[]{"SKUs","In stock","Low stock"},new long[]{docs.size(),total,low});label(content,"Spare-parts catalog");for(DocumentSnapshot d:docs)card(content,str(d,"name"),"SKU: "+str(d,"sku")+" • Stock: "+num(d,"onHandQuantity")+"\nPrice: "+money(num(d,"sellingPriceInPaisa")),num(d,"onHandQuantity")<=num(d,"reorderThreshold")?"LOW STOCK":"IN STOCK",owner()?()->options(str(d,"name"),new String[]{"Edit part","Delete part"},i->{if(i==0)partForm(d);else confirm("Delete inventory part",()->save(d.getReference().delete(),null));}):null);});}
     private void partForm(DocumentSnapshot d){form("Inventory part",new String[]{"Name","SKU","Quantity","Low-stock threshold","Selling price (PKR)"},d==null?new String[]{"","","0","2","0"}:new String[]{str(d,"name"),str(d,"sku"),""+num(d,"onHandQuantity"),""+num(d,"reorderThreshold"),java.math.BigDecimal.valueOf(num(d,"sellingPriceInPaisa"),2).toPlainString()},v->{if(!required(v[0],v[1]))return false;try{long q=Long.parseLong(v[2]),min=Long.parseLong(v[3]),price=new java.math.BigDecimal(v[4]).movePointRight(2).longValueExact();if(q<0||min<0||price<0||q>1000000||min>1000000||price>1000000000L)throw new ArithmeticException();Map<String,Object> data=map("name",v[0],"sku",v[1],"onHandQuantity",q,"reorderThreshold",min,"sellingPriceInPaisa",price);save(d==null?db.collection("inventoryParts").document().set(data):d.getReference().update(data),null);return true;}catch(Exception e){message("Enter valid non-negative stock and price values.");return false;}});}
     private void staffPage(){listen(db.collection("users"),docs->{for(DocumentSnapshot d:docs){if(str(d,"role").equals("customer"))continue;card(content,str(d,"name"),str(d,"email"),pretty(str(d,"role")),null);}});}
 }

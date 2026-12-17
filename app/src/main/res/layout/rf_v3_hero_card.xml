@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="19dp" android:background="@drawable/rf_v3_hero">
+    <TextView android:id="@+id/v3_hero_kicker" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C6F1E5" android:textSize="11sp" android:textStyle="bold" android:fontFamily="@font/jakarta_family"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/v3_hero_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:textSize="25sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="@font/jakarta_family"/>
+            <TextView android:id="@+id/v3_hero_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:textSize="12sp" android:textColor="#D1EEE8" android:fontFamily="@font/jakarta_family"/>
+        </LinearLayout>
+        <ImageView android:layout_width="70dp" android:layout_height="95dp" android:padding="10dp" android:src="@drawable/rf_v3_ic_phone" android:rotation="14" android:alpha="0.8" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/v3_hero_action" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="44dp" android:textAllCaps="false" android:textColor="#075C4F" android:fontFamily="@font/jakarta_family" app:backgroundTint="#E5FFF2" app:cornerRadius="11dp"/>
+</LinearLayout>

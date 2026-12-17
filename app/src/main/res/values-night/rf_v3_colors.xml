@@ -1,0 +1,17 @@
+<resources>
+    <color name="rf_v3_bg">#0B141E</color>
+    <color name="rf_v3_card">#15242C</color>
+    <color name="rf_v3_ink">#F0F8F7</color>
+    <color name="rf_v3_muted">#A0B7BA</color>
+    <color name="rf_v3_line">#294148</color>
+    <color name="rf_v3_accent">#45D4BF</color>
+    <color name="rf_v3_pale">#163B35</color>
+    <color name="rf_v3_gold">#F4C46E</color>
+    <color name="rf_v3_goldbg">#3B3021</color>
+    <color name="rf_v3_blue">#ACCAFF</color>
+    <color name="rf_v3_bluebg">#24354D</color>
+    <color name="rf_v3_violet">#CABFFF</color>
+    <color name="rf_v3_violetbg">#322D48</color>
+    <color name="rf_v3_red">#FFA9A5</color>
+    <color name="rf_v3_redbg">#40272B</color>
+</resources>

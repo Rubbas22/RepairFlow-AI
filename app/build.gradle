@@ -39,6 +39,9 @@ android {
 }
 
 dependencies {
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'com.google.ai.edge.litert:litert:1.4.2'
+
 
     // Core Android libraries
     implementation libs.activity.ktx

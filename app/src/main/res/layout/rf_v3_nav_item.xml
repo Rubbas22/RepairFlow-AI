@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="56dp" android:orientation="vertical" android:gravity="center" android:padding="3dp" android:foreground="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true">
+    <ImageView android:id="@+id/v3_nav_icon" android:layout_width="42dp" android:layout_height="30dp" android:padding="5dp" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/v3_nav_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="3dp" android:textSize="10sp" android:fontFamily="@font/jakarta_family" android:textStyle="bold"/>
+</LinearLayout>
