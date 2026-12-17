@@ -1,0 +1,101 @@
+text,intent,source
+I want to know whether my warranty expired,warranty_inquiry,ai_assisted_draft
+How many rupees is my repair estimate,repair_estimate,ai_assisted_draft
+I want to check the repair quotation,repair_estimate,ai_assisted_draft
+Phone overheating problem,overheating_problem,ai_assisted_draft
+Is my phone ready for collection,pickup_status,ai_assisted_draft
+Can I see where my ticket stands,repair_status,ai_assisted_draft
+Laptop charger is not detected,charging_problem,ai_assisted_draft
+Check my repair status,repair_status,ai_assisted_draft
+My screen shows no image but the phone rings,screen_problem,ai_assisted_draft
+Hi there can we talk,greeting,ai_assisted_draft
+When is the expected repair completion,repair_duration,ai_assisted_draft
+What amount has the technician estimated,repair_estimate,ai_assisted_draft
+I need warranty information about my laptop,warranty_inquiry,ai_assisted_draft
+What is my horoscope,out_of_scope,ai_assisted_draft
+Which device information is necessary,required_information,ai_assisted_draft
+Device shows a cooling down message,overheating_problem,ai_assisted_draft
+Explain the history of Rome,out_of_scope,ai_assisted_draft
+Good evening,greeting,ai_assisted_draft
+I am worried about thermal shutdowns,overheating_problem,ai_assisted_draft
+What are today's store hours,business_hours,ai_assisted_draft
+My battery drains very quickly,battery_problem,ai_assisted_draft
+How can I give consent for repair,estimate_approval_help,ai_assisted_draft
+Is the shop open during lunch,business_hours,ai_assisted_draft
+I want my complete record of past jobs,repair_history,ai_assisted_draft
+Laptop battery health is low,battery_problem,ai_assisted_draft
+How soon do you expect the repair to finish,repair_duration,ai_assisted_draft
+Can you inspect my charging jack,charging_problem,ai_assisted_draft
+An update failed and now my phone is stuck,software_problem,ai_assisted_draft
+How do I approve my estimate,estimate_approval_help,ai_assisted_draft
+Take care goodbye,goodbye,ai_assisted_draft
+I need to accept the proposed charges,estimate_approval_help,ai_assisted_draft
+Give me a progress report for my device,repair_status,ai_assisted_draft
+Phone shows no charging symbol,charging_problem,ai_assisted_draft
+Do you replace phone screens,service_information,ai_assisted_draft
+My past repair orders please,repair_history,ai_assisted_draft
+Can you check my expected finish time,repair_duration,ai_assisted_draft
+Warrenty details please,warranty_inquiry,ai_assisted_draft
+Battery percentage drops suddenly,battery_problem,ai_assisted_draft
+Tell me your repair services,service_information,ai_assisted_draft
+How soon will the technician complete the job,repair_duration,ai_assisted_draft
+Shop kitne baje khulti hai,business_hours,ai_assisted_draft
+Is my gadget waiting for me at the shop,pickup_status,ai_assisted_draft
+Where can I give my approval,estimate_approval_help,ai_assisted_draft
+You helped me a lot,thank_you,ai_assisted_draft
+What information is needed to start a service job,required_information,ai_assisted_draft
+Which brands do you support,service_information,ai_assisted_draft
+Do you repair laptops,service_information,ai_assisted_draft
+Thank you repair team,thank_you,ai_assisted_draft
+Repair duration plz,repair_duration,ai_assisted_draft
+Hiya,greeting,ai_assisted_draft
+Is labor covered by the repair warranty,warranty_inquiry,ai_assisted_draft
+Tell me the steps for estimate approval,estimate_approval_help,ai_assisted_draft
+Write a poem about rain,out_of_scope,ai_assisted_draft
+Thank you,thank_you,ai_assisted_draft
+Do I need my original device box,required_information,ai_assisted_draft
+Need to book a repair appointment,repair_request,ai_assisted_draft
+What are the warranty terms for my repair,warranty_inquiry,ai_assisted_draft
+Show the amount on my repair request,repair_estimate,ai_assisted_draft
+What is your closing time,business_hours,ai_assisted_draft
+Can I take my device home yet,pickup_status,ai_assisted_draft
+Have a good night,goodbye,ai_assisted_draft
+I am done chatting,goodbye,ai_assisted_draft
+Morning assistant,greeting,ai_assisted_draft
+Can I pick up my laptop now,pickup_status,ai_assisted_draft
+Should I remove my SIM card before repair,required_information,ai_assisted_draft
+Do you repair mobile phones of all brands,service_information,ai_assisted_draft
+Please take my device in for service,repair_request,ai_assisted_draft
+The software freezes whenever I unlock my tablet,software_problem,ai_assisted_draft
+We can talk another day,goodbye,ai_assisted_draft
+Why is my phone so warm all the time,overheating_problem,ai_assisted_draft
+Cheers for the help,thank_you,ai_assisted_draft
+Show my active repair progress,repair_status,ai_assisted_draft
+I need to bring in a faulty laptop,repair_request,ai_assisted_draft
+See you later,goodbye,ai_assisted_draft
+I need help reinstalling the operating system,software_problem,ai_assisted_draft
+My display has dead pixels,screen_problem,ai_assisted_draft
+Great help thanks,thank_you,ai_assisted_draft
+My tablet battery dies while reading,battery_problem,ai_assisted_draft
+My screen has a purple patch,screen_problem,ai_assisted_draft
+Repair intake requirements please,required_information,ai_assisted_draft
+Hello there,greeting,ai_assisted_draft
+Cable plugged in but no charge,charging_problem,ai_assisted_draft
+Charge level falls during standby,battery_problem,ai_assisted_draft
+Can you order groceries,out_of_scope,ai_assisted_draft
+I see horizontal stripes on the screen,screen_problem,ai_assisted_draft
+Is it time to collect my laptop,pickup_status,ai_assisted_draft
+Can I access earlier device services,repair_history,ai_assisted_draft
+When does business start tomorrow,business_hours,ai_assisted_draft
+Half of the screen has gone black,screen_problem,ai_assisted_draft
+Laptop power connector is broken,charging_problem,ai_assisted_draft
+Show all my past service visits,repair_history,ai_assisted_draft
+How can I get my gadget fixed at your shop,repair_request,ai_assisted_draft
+Has the diagnosis been recorded,repair_status,ai_assisted_draft
+I want to schedule a device repair,repair_request,ai_assisted_draft
+Help me with my mathematics homework,out_of_scope,ai_assisted_draft
+Has a price been quoted for my laptop,repair_estimate,ai_assisted_draft
+Device keeps displaying an error message,software_problem,ai_assisted_draft
+My computer slows down when it heats up,overheating_problem,ai_assisted_draft
+The system update broke my apps,software_problem,ai_assisted_draft
+I need to review a completed repair,repair_history,ai_assisted_draft

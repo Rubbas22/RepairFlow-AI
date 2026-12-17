@@ -1,0 +1,601 @@
+text,intent,source
+Hello there,greeting,ai_assisted_draft
+Hi assistant,greeting,ai_assisted_draft
+Good morning,greeting,ai_assisted_draft
+Hey RepairFlow,greeting,ai_assisted_draft
+Assalam o alaikum,greeting,ai_assisted_draft
+Good afternoon,greeting,ai_assisted_draft
+Anyone here,greeting,ai_assisted_draft
+Hello repair team,greeting,ai_assisted_draft
+Hi how are you,greeting,ai_assisted_draft
+Hey buddy,greeting,ai_assisted_draft
+Greetings,greeting,ai_assisted_draft
+Good evening,greeting,ai_assisted_draft
+Hi there can we talk,greeting,ai_assisted_draft
+Salam,greeting,ai_assisted_draft
+Hello can you hear me,greeting,ai_assisted_draft
+Hey nice to meet you,greeting,ai_assisted_draft
+Morning assistant,greeting,ai_assisted_draft
+Hi I just joined,greeting,ai_assisted_draft
+Hello bot,greeting,ai_assisted_draft
+Is someone online,greeting,ai_assisted_draft
+Hiya,greeting,ai_assisted_draft
+Hey team,greeting,ai_assisted_draft
+Assalamu alaikum,greeting,ai_assisted_draft
+Hello everyone,greeting,ai_assisted_draft
+Good day,greeting,ai_assisted_draft
+Hi RepairFlow AI,greeting,ai_assisted_draft
+Hey what's up,greeting,ai_assisted_draft
+Hello support,greeting,ai_assisted_draft
+Hii,greeting,ai_assisted_draft
+Salaam repair assistant,greeting,ai_assisted_draft
+Bye,goodbye,ai_assisted_draft
+See you later,goodbye,ai_assisted_draft
+Good night,goodbye,ai_assisted_draft
+Talk to you tomorrow,goodbye,ai_assisted_draft
+I am leaving now,goodbye,ai_assisted_draft
+Allah hafiz,goodbye,ai_assisted_draft
+Goodbye assistant,goodbye,ai_assisted_draft
+Catch you later,goodbye,ai_assisted_draft
+End this chat,goodbye,ai_assisted_draft
+I have to go,goodbye,ai_assisted_draft
+See you soon,goodbye,ai_assisted_draft
+Bye for now,goodbye,ai_assisted_draft
+Close our conversation,goodbye,ai_assisted_draft
+That's all for now,goodbye,ai_assisted_draft
+Khuda hafiz,goodbye,ai_assisted_draft
+Until next time,goodbye,ai_assisted_draft
+I will return later,goodbye,ai_assisted_draft
+Take care goodbye,goodbye,ai_assisted_draft
+Signing off,goodbye,ai_assisted_draft
+I am done chatting,goodbye,ai_assisted_draft
+Later buddy,goodbye,ai_assisted_draft
+Have a good night,goodbye,ai_assisted_draft
+Time to leave,goodbye,ai_assisted_draft
+Bye repair team,goodbye,ai_assisted_draft
+We can talk another day,goodbye,ai_assisted_draft
+Finish this conversation,goodbye,ai_assisted_draft
+See ya,goodbye,ai_assisted_draft
+I need to log off,goodbye,ai_assisted_draft
+Chalo bye,goodbye,ai_assisted_draft
+I will chat again soon,goodbye,ai_assisted_draft
+I want to register a repair,repair_request,ai_assisted_draft
+Can I submit a repair request,repair_request,ai_assisted_draft
+Please open a new repair ticket,repair_request,ai_assisted_draft
+My phone needs fixing can I book it in,repair_request,ai_assisted_draft
+Start a repair job for me,repair_request,ai_assisted_draft
+I need to bring in a faulty laptop,repair_request,ai_assisted_draft
+How do I request a new repair,repair_request,ai_assisted_draft
+Book my device for service,repair_request,ai_assisted_draft
+Can you accept my broken tablet for repair,repair_request,ai_assisted_draft
+I have a device that needs work,repair_request,ai_assisted_draft
+I want to schedule a device repair,repair_request,ai_assisted_draft
+Where can I create a service ticket,repair_request,ai_assisted_draft
+Help me arrange a repair visit,repair_request,ai_assisted_draft
+I need a technician to fix my device,repair_request,ai_assisted_draft
+New repair booking,repair_request,ai_assisted_draft
+Can I drop off a device for fixing,repair_request,ai_assisted_draft
+Register my faulty electronics,repair_request,ai_assisted_draft
+I would like to send my phone for repair,repair_request,ai_assisted_draft
+I have not booked a repair yet,repair_request,ai_assisted_draft
+Please arrange a new repair,repair_request,ai_assisted_draft
+How can I get my gadget fixed at your shop,repair_request,ai_assisted_draft
+Open a job card for my phone,repair_request,ai_assisted_draft
+Can I place a repair order,repair_request,ai_assisted_draft
+Need to book a repair appointment,repair_request,ai_assisted_draft
+I want your shop to fix my laptop,repair_request,ai_assisted_draft
+Start my service request,repair_request,ai_assisted_draft
+How to request maintenance for my tablet,repair_request,ai_assisted_draft
+I need a new repair case,repair_request,ai_assisted_draft
+Please take my device in for service,repair_request,ai_assisted_draft
+Mujhe repair request banani hai,repair_request,ai_assisted_draft
+My phone display is cracked,screen_problem,ai_assisted_draft
+The touchscreen does not respond,screen_problem,ai_assisted_draft
+There are green lines on my display,screen_problem,ai_assisted_draft
+Laptop screen is flickering,screen_problem,ai_assisted_draft
+My tablet glass is shattered,screen_problem,ai_assisted_draft
+Half of the screen has gone black,screen_problem,ai_assisted_draft
+The display has black spots,screen_problem,ai_assisted_draft
+My screen shows no image but the phone rings,screen_problem,ai_assisted_draft
+Touch works only on one side,screen_problem,ai_assisted_draft
+The LCD is bleeding,screen_problem,ai_assisted_draft
+Screen colors look strange,screen_problem,ai_assisted_draft
+My display has dead pixels,screen_problem,ai_assisted_draft
+The glass broke after a fall,screen_problem,ai_assisted_draft
+Phone touch is acting on its own,screen_problem,ai_assisted_draft
+The screen is flashing white,screen_problem,ai_assisted_draft
+My screen has a purple patch,screen_problem,ai_assisted_draft
+The display is very dim even at full brightness,screen_problem,ai_assisted_draft
+Tablet touchscreen is stuck,screen_problem,ai_assisted_draft
+I see horizontal stripes on the screen,screen_problem,ai_assisted_draft
+My phone has ghost touches,screen_problem,ai_assisted_draft
+The screen is separating from the frame,screen_problem,ai_assisted_draft
+Laptop display has a crack,screen_problem,ai_assisted_draft
+My monitor image keeps blinking,screen_problem,ai_assisted_draft
+Broken digitizer on my tablet,screen_problem,ai_assisted_draft
+My screen went blank after dropping the phone,screen_problem,ai_assisted_draft
+The display has a permanent dark line,screen_problem,ai_assisted_draft
+Touchscreen is not registering taps,screen_problem,ai_assisted_draft
+My phone panel is damaged,screen_problem,ai_assisted_draft
+Disply is broken,screen_problem,ai_assisted_draft
+Screen toot gai hai,screen_problem,ai_assisted_draft
+My battery drains very quickly,battery_problem,ai_assisted_draft
+Phone loses power overnight,battery_problem,ai_assisted_draft
+Laptop only runs for ten minutes on battery,battery_problem,ai_assisted_draft
+Battery percentage jumps from 50 to zero,battery_problem,ai_assisted_draft
+The battery is swollen,battery_problem,ai_assisted_draft
+My phone switches off at 30 percent,battery_problem,ai_assisted_draft
+Battery life has become poor,battery_problem,ai_assisted_draft
+Tablet loses charge even when idle,battery_problem,ai_assisted_draft
+I think the battery needs replacement,battery_problem,ai_assisted_draft
+My battery does not last a full day,battery_problem,ai_assisted_draft
+The back cover is bulging near the battery,battery_problem,ai_assisted_draft
+Phone turns off as soon as I unplug it,battery_problem,ai_assisted_draft
+Laptop battery health is low,battery_problem,ai_assisted_draft
+My device reports battery service required,battery_problem,ai_assisted_draft
+Battery percentage drops suddenly,battery_problem,ai_assisted_draft
+I have to recharge my phone every hour,battery_problem,ai_assisted_draft
+My tablet battery dies while reading,battery_problem,ai_assisted_draft
+The battery indicator is unreliable,battery_problem,ai_assisted_draft
+Phone shuts down despite remaining battery,battery_problem,ai_assisted_draft
+A fully charged battery lasts only minutes,battery_problem,ai_assisted_draft
+Battery capacity seems reduced,battery_problem,ai_assisted_draft
+Device cannot hold its charge,battery_problem,ai_assisted_draft
+My laptop needs a new battery,battery_problem,ai_assisted_draft
+Battery is puffed up,battery_problem,ai_assisted_draft
+My phone power disappears while sleeping,battery_problem,ai_assisted_draft
+Why does my battery run out so fast,battery_problem,ai_assisted_draft
+My battry is weak,battery_problem,ai_assisted_draft
+Battery health warning appeared,battery_problem,ai_assisted_draft
+Charge level falls during standby,battery_problem,ai_assisted_draft
+Battery jaldi khatam hoti hai,battery_problem,ai_assisted_draft
+My phone is not charging,charging_problem,ai_assisted_draft
+Charging cable only works at an angle,charging_problem,ai_assisted_draft
+Laptop charger is not detected,charging_problem,ai_assisted_draft
+USB charging port feels loose,charging_problem,ai_assisted_draft
+The charger disconnects repeatedly,charging_problem,ai_assisted_draft
+Phone shows no charging symbol,charging_problem,ai_assisted_draft
+My tablet will not charge when plugged in,charging_problem,ai_assisted_draft
+Charging is unusually slow,charging_problem,ai_assisted_draft
+The charging socket is damaged,charging_problem,ai_assisted_draft
+My device refuses to charge past the same percentage,charging_problem,ai_assisted_draft
+Fast charging stopped working,charging_problem,ai_assisted_draft
+I get a moisture warning at the charging port,charging_problem,ai_assisted_draft
+Phone does not recognize any charging cable,charging_problem,ai_assisted_draft
+The adapter works but device will not take power,charging_problem,ai_assisted_draft
+Charging stops when I move the plug,charging_problem,ai_assisted_draft
+Laptop power connector is broken,charging_problem,ai_assisted_draft
+USB C port is not accepting the cable,charging_problem,ai_assisted_draft
+Wireless charging no longer works,charging_problem,ai_assisted_draft
+The charging icon keeps appearing and disappearing,charging_problem,ai_assisted_draft
+My charger is connected but the percentage stays the same,charging_problem,ai_assisted_draft
+Can you inspect my charging jack,charging_problem,ai_assisted_draft
+My phone needs a charging port repair,charging_problem,ai_assisted_draft
+No power flows through the charger socket,charging_problem,ai_assisted_draft
+My tablet charges only when switched off,charging_problem,ai_assisted_draft
+The charging connection is intermittent,charging_problem,ai_assisted_draft
+My phone is not chargin,charging_problem,ai_assisted_draft
+The charging brick is fine but the port is faulty,charging_problem,ai_assisted_draft
+My device stopped charging after water exposure,charging_problem,ai_assisted_draft
+Cable plugged in but no charge,charging_problem,ai_assisted_draft
+Mobile charge nahi ho raha,charging_problem,ai_assisted_draft
+My laptop gets very hot,overheating_problem,ai_assisted_draft
+Phone heats up during normal calls,overheating_problem,ai_assisted_draft
+Tablet becomes hot while idle,overheating_problem,ai_assisted_draft
+My device gives a temperature warning,overheating_problem,ai_assisted_draft
+The laptop fan runs loudly and the case is burning hot,overheating_problem,ai_assisted_draft
+My phone overheats while watching videos,overheating_problem,ai_assisted_draft
+The device shuts down from heat,overheating_problem,ai_assisted_draft
+Why is my phone so warm all the time,overheating_problem,ai_assisted_draft
+Laptop temperature is too high,overheating_problem,ai_assisted_draft
+My tablet gets hot near the processor,overheating_problem,ai_assisted_draft
+Phone gets unusually warm without any apps open,overheating_problem,ai_assisted_draft
+The back of the phone feels extremely hot,overheating_problem,ai_assisted_draft
+My computer slows down when it heats up,overheating_problem,ai_assisted_draft
+I am worried about thermal shutdowns,overheating_problem,ai_assisted_draft
+My laptop overheats as soon as it starts,overheating_problem,ai_assisted_draft
+Device shows a cooling down message,overheating_problem,ai_assisted_draft
+Phone is too hot to hold,overheating_problem,ai_assisted_draft
+Heat builds up quickly during gaming,overheating_problem,ai_assisted_draft
+My fan is running but the laptop is still hot,overheating_problem,ai_assisted_draft
+The device becomes hot after a few minutes of use,overheating_problem,ai_assisted_draft
+My tablet has a heat warning,overheating_problem,ai_assisted_draft
+Computer seems to have a cooling issue,overheating_problem,ai_assisted_draft
+My phone gets very hot on standby,overheating_problem,ai_assisted_draft
+The laptop vents are extremely warm,overheating_problem,ai_assisted_draft
+Phone overheating problem,overheating_problem,ai_assisted_draft
+The device becomes too warm in my pocket,overheating_problem,ai_assisted_draft
+My laptop is overheeting,overheating_problem,ai_assisted_draft
+Heat causes my phone to restart,overheating_problem,ai_assisted_draft
+The computer is hotter than usual,overheating_problem,ai_assisted_draft
+Mobile bohat garam hota hai,overheating_problem,ai_assisted_draft
+My phone is stuck on the boot logo,software_problem,ai_assisted_draft
+Apps keep crashing on my device,software_problem,ai_assisted_draft
+Laptop gives a blue screen error,software_problem,ai_assisted_draft
+My tablet freezes after an update,software_problem,ai_assisted_draft
+The operating system will not start,software_problem,ai_assisted_draft
+My phone keeps restarting in a boot loop,software_problem,ai_assisted_draft
+I need help with a firmware problem,software_problem,ai_assisted_draft
+An update failed and now my phone is stuck,software_problem,ai_assisted_draft
+The system has become very slow,software_problem,ai_assisted_draft
+My apps close by themselves,software_problem,ai_assisted_draft
+Windows is not loading on my laptop,software_problem,ai_assisted_draft
+Phone says system UI not responding,software_problem,ai_assisted_draft
+My device is stuck in recovery mode,software_problem,ai_assisted_draft
+I keep getting application errors,software_problem,ai_assisted_draft
+Can you fix my corrupted operating system,software_problem,ai_assisted_draft
+My tablet cannot install updates,software_problem,ai_assisted_draft
+My phone hangs at startup,software_problem,ai_assisted_draft
+Software stopped responding after installation,software_problem,ai_assisted_draft
+The laptop fails to boot into Windows,software_problem,ai_assisted_draft
+Device keeps displaying an error message,software_problem,ai_assisted_draft
+I think the firmware is corrupted,software_problem,ai_assisted_draft
+My phone has a system crash,software_problem,ai_assisted_draft
+The software freezes whenever I unlock my tablet,software_problem,ai_assisted_draft
+My laptop is stuck on a spinning loading screen,software_problem,ai_assisted_draft
+The phone restarts after launching an app,software_problem,ai_assisted_draft
+I need help reinstalling the operating system,software_problem,ai_assisted_draft
+My device is caught in a restart loop,software_problem,ai_assisted_draft
+The system update broke my apps,software_problem,ai_assisted_draft
+Softwere issue on my phone,software_problem,ai_assisted_draft
+Mobile ka software hang ho raha hai,software_problem,ai_assisted_draft
+Where is my repair,repair_status,ai_assisted_draft
+Check my repair status,repair_status,ai_assisted_draft
+What is happening with my repair ticket,repair_status,ai_assisted_draft
+Has work started on my phone,repair_status,ai_assisted_draft
+Show the latest update on my device,repair_status,ai_assisted_draft
+What stage is my laptop repair at,repair_status,ai_assisted_draft
+Track my current repair,repair_status,ai_assisted_draft
+Any progress on my service job,repair_status,ai_assisted_draft
+I need an update on my repair order,repair_status,ai_assisted_draft
+Is my device still being inspected,repair_status,ai_assisted_draft
+Tell me the current state of my repair,repair_status,ai_assisted_draft
+Has the technician started working,repair_status,ai_assisted_draft
+Can I see where my ticket stands,repair_status,ai_assisted_draft
+What is the latest repair progress,repair_status,ai_assisted_draft
+My service ticket status please,repair_status,ai_assisted_draft
+Has my repair moved to the next stage,repair_status,ai_assisted_draft
+Give me a progress report for my device,repair_status,ai_assisted_draft
+How is the repair going so far,repair_status,ai_assisted_draft
+Are there any changes to my repair job,repair_status,ai_assisted_draft
+Check the stage of my registered device,repair_status,ai_assisted_draft
+Is my repair waiting for parts,repair_status,ai_assisted_draft
+What did the technician last update,repair_status,ai_assisted_draft
+What is the status of my open job,repair_status,ai_assisted_draft
+Show my active repair progress,repair_status,ai_assisted_draft
+I want to follow my repair ticket,repair_status,ai_assisted_draft
+Where are we with fixing my laptop,repair_status,ai_assisted_draft
+Has the diagnosis been recorded,repair_status,ai_assisted_draft
+Repair statuus please,repair_status,ai_assisted_draft
+Current job update,repair_status,ai_assisted_draft
+Meri repair ka status batao,repair_status,ai_assisted_draft
+What is my repair cost,repair_estimate,ai_assisted_draft
+Show the estimate on my ticket,repair_estimate,ai_assisted_draft
+How much will my repair cost,repair_estimate,ai_assisted_draft
+Has a price been quoted for my laptop,repair_estimate,ai_assisted_draft
+Tell me my repair charges,repair_estimate,ai_assisted_draft
+What amount do I need to pay,repair_estimate,ai_assisted_draft
+Is there a cost estimate yet,repair_estimate,ai_assisted_draft
+How much is the quoted amount,repair_estimate,ai_assisted_draft
+Can I view the estimated repair price,repair_estimate,ai_assisted_draft
+Show the bill estimate for my phone,repair_estimate,ai_assisted_draft
+What price did the shop send me,repair_estimate,ai_assisted_draft
+I want to check the repair quotation,repair_estimate,ai_assisted_draft
+Is the estimate for my device available,repair_estimate,ai_assisted_draft
+Tell me the total expected charges,repair_estimate,ai_assisted_draft
+What will I be charged for this job,repair_estimate,ai_assisted_draft
+Show the amount on my repair request,repair_estimate,ai_assisted_draft
+What is the price for my repair ticket,repair_estimate,ai_assisted_draft
+Can you find my quoted cost,repair_estimate,ai_assisted_draft
+How expensive is my current repair,repair_estimate,ai_assisted_draft
+What does my repair quote say,repair_estimate,ai_assisted_draft
+Do you have a price update for my laptop,repair_estimate,ai_assisted_draft
+I need the repair fee information,repair_estimate,ai_assisted_draft
+What amount has the technician estimated,repair_estimate,ai_assisted_draft
+Can I check my service estimate,repair_estimate,ai_assisted_draft
+How many rupees is my repair estimate,repair_estimate,ai_assisted_draft
+Show me the proposed cost,repair_estimate,ai_assisted_draft
+Repair cost plz,repair_estimate,ai_assisted_draft
+Estimate amount,repair_estimate,ai_assisted_draft
+How much money for my service job,repair_estimate,ai_assisted_draft
+Meri repair ka kharcha kitna hai,repair_estimate,ai_assisted_draft
+How do I approve my estimate,estimate_approval_help,ai_assisted_draft
+Where is the approval button,estimate_approval_help,ai_assisted_draft
+I want to accept the repair quotation,estimate_approval_help,ai_assisted_draft
+Help me reject the quoted price,estimate_approval_help,ai_assisted_draft
+Can I decline an estimate,estimate_approval_help,ai_assisted_draft
+What happens if I approve the cost,estimate_approval_help,ai_assisted_draft
+How can I give consent for repair,estimate_approval_help,ai_assisted_draft
+I need to accept the proposed charges,estimate_approval_help,ai_assisted_draft
+Show me how to authorize the repair,estimate_approval_help,ai_assisted_draft
+Can I say no to a quote,estimate_approval_help,ai_assisted_draft
+Where do I confirm my repair estimate,estimate_approval_help,ai_assisted_draft
+I want to agree to the quoted amount,estimate_approval_help,ai_assisted_draft
+How do I refuse the repair offer,estimate_approval_help,ai_assisted_draft
+My estimate is pending approval what should I do,estimate_approval_help,ai_assisted_draft
+How do I respond to a price quotation,estimate_approval_help,ai_assisted_draft
+Guide me through estimate acceptance,estimate_approval_help,ai_assisted_draft
+How can I approve the job to start,estimate_approval_help,ai_assisted_draft
+I do not agree with the estimate how can I decline,estimate_approval_help,ai_assisted_draft
+How to accept the repair proposal,estimate_approval_help,ai_assisted_draft
+Do I have to confirm the quote first,estimate_approval_help,ai_assisted_draft
+How do I let the technician proceed,estimate_approval_help,ai_assisted_draft
+Where can I give my approval,estimate_approval_help,ai_assisted_draft
+Help me with customer consent,estimate_approval_help,ai_assisted_draft
+Can I approve the quoted amount in the app,estimate_approval_help,ai_assisted_draft
+I need instructions to reject an estimate,estimate_approval_help,ai_assisted_draft
+Approval of repair charges help,estimate_approval_help,ai_assisted_draft
+Approve estimate kaise karun,estimate_approval_help,ai_assisted_draft
+I want to authorize the quoted service,estimate_approval_help,ai_assisted_draft
+How can I confirm my decision on the repair price,estimate_approval_help,ai_assisted_draft
+Tell me the steps for estimate approval,estimate_approval_help,ai_assisted_draft
+Is my phone ready for collection,pickup_status,ai_assisted_draft
+Can I pick up my laptop now,pickup_status,ai_assisted_draft
+When can I collect my device,pickup_status,ai_assisted_draft
+Is my tablet ready to take home,pickup_status,ai_assisted_draft
+Has my device been marked ready for pickup,pickup_status,ai_assisted_draft
+May I come to the shop to collect it,pickup_status,ai_assisted_draft
+Can I get my repaired phone back today,pickup_status,ai_assisted_draft
+Is collection available for my ticket,pickup_status,ai_assisted_draft
+Tell me if my device is ready to collect,pickup_status,ai_assisted_draft
+Should I come and pick up my phone,pickup_status,ai_assisted_draft
+Has my repair reached the pickup stage,pickup_status,ai_assisted_draft
+Is it time to collect my laptop,pickup_status,ai_assisted_draft
+Can I take my device home yet,pickup_status,ai_assisted_draft
+Check whether my device is ready for handover,pickup_status,ai_assisted_draft
+Is my service job ready for pickup,pickup_status,ai_assisted_draft
+I want to know if collection is possible,pickup_status,ai_assisted_draft
+Can I send someone to collect my device,pickup_status,ai_assisted_draft
+Is the repaired tablet available at reception,pickup_status,ai_assisted_draft
+How do I collect my finished repair,pickup_status,ai_assisted_draft
+Can I come for device handover,pickup_status,ai_assisted_draft
+My pickup status please,pickup_status,ai_assisted_draft
+Is my gadget waiting for me at the shop,pickup_status,ai_assisted_draft
+Do I have to wait before collecting it,pickup_status,ai_assisted_draft
+Has the shop prepared my phone for collection,pickup_status,ai_assisted_draft
+Can I receive my repaired device now,pickup_status,ai_assisted_draft
+Is it available for pick up,pickup_status,ai_assisted_draft
+Pickup ready or not,pickup_status,ai_assisted_draft
+Can I collect the phone this evening,pickup_status,ai_assisted_draft
+Is my device available for delivery at the counter,pickup_status,ai_assisted_draft
+Mera phone lene aa sakta hun,pickup_status,ai_assisted_draft
+Is my device under warranty,warranty_inquiry,ai_assisted_draft
+Does this repair include a warranty,warranty_inquiry,ai_assisted_draft
+What is the warranty period,warranty_inquiry,ai_assisted_draft
+My repaired phone has the same fault is it covered,warranty_inquiry,ai_assisted_draft
+Can I check my warranty expiry date,warranty_inquiry,ai_assisted_draft
+Is there a guarantee for replaced parts,warranty_inquiry,ai_assisted_draft
+How do I claim a repair warranty,warranty_inquiry,ai_assisted_draft
+Does the shop cover repeat faults,warranty_inquiry,ai_assisted_draft
+Show my warranty details,warranty_inquiry,ai_assisted_draft
+Is my repair warranty still valid,warranty_inquiry,ai_assisted_draft
+When does the service guarantee end,warranty_inquiry,ai_assisted_draft
+What are the warranty terms for my repair,warranty_inquiry,ai_assisted_draft
+Can I get warranty service for this job,warranty_inquiry,ai_assisted_draft
+Do I have any warranty remaining,warranty_inquiry,ai_assisted_draft
+Does accidental damage qualify for warranty,warranty_inquiry,ai_assisted_draft
+Where can I find my warranty record,warranty_inquiry,ai_assisted_draft
+What does the repair guarantee cover,warranty_inquiry,ai_assisted_draft
+I need warranty information about my laptop,warranty_inquiry,ai_assisted_draft
+Is the replacement screen guaranteed,warranty_inquiry,ai_assisted_draft
+How long is the part warranty,warranty_inquiry,ai_assisted_draft
+Can I make a claim after repair,warranty_inquiry,ai_assisted_draft
+My warranty claim question,warranty_inquiry,ai_assisted_draft
+I want to know whether my warranty expired,warranty_inquiry,ai_assisted_draft
+Tell me the conditions of the repair warranty,warranty_inquiry,ai_assisted_draft
+Can I bring a device back under warranty,warranty_inquiry,ai_assisted_draft
+Do you provide service guarantees,warranty_inquiry,ai_assisted_draft
+Warrenty details please,warranty_inquiry,ai_assisted_draft
+Check guarantee expiry,warranty_inquiry,ai_assisted_draft
+Is labor covered by the repair warranty,warranty_inquiry,ai_assisted_draft
+Meri repair ki warranty hai,warranty_inquiry,ai_assisted_draft
+Show my previous repairs,repair_history,ai_assisted_draft
+I want to see old service tickets,repair_history,ai_assisted_draft
+List my completed repair jobs,repair_history,ai_assisted_draft
+What devices have I repaired before,repair_history,ai_assisted_draft
+Find my last repair record,repair_history,ai_assisted_draft
+Can I view my repair history,repair_history,ai_assisted_draft
+Show all my past service visits,repair_history,ai_assisted_draft
+I need an old ticket from a previous job,repair_history,ai_assisted_draft
+Where are my archived repairs,repair_history,ai_assisted_draft
+Tell me what repairs I had last month,repair_history,ai_assisted_draft
+Can I access earlier device services,repair_history,ai_assisted_draft
+I want records of my finished repairs,repair_history,ai_assisted_draft
+Show the repair log for my account,repair_history,ai_assisted_draft
+Have I repaired this phone before,repair_history,ai_assisted_draft
+Find my old laptop service record,repair_history,ai_assisted_draft
+What was my previous repair,repair_history,ai_assisted_draft
+Display my service history,repair_history,ai_assisted_draft
+Can you list repairs already delivered,repair_history,ai_assisted_draft
+I need to review a completed repair,repair_history,ai_assisted_draft
+Show historical records of my devices,repair_history,ai_assisted_draft
+What repairs did I request in the past,repair_history,ai_assisted_draft
+Where can I find my closed tickets,repair_history,ai_assisted_draft
+My past repair orders please,repair_history,ai_assisted_draft
+Check earlier service activity,repair_history,ai_assisted_draft
+I want my complete record of past jobs,repair_history,ai_assisted_draft
+Show the repairs I have collected,repair_history,ai_assisted_draft
+Previous repair history plz,repair_history,ai_assisted_draft
+Find an older repair ticket,repair_history,ai_assisted_draft
+Past maintenance records,repair_history,ai_assisted_draft
+Meri purani repairs dikhao,repair_history,ai_assisted_draft
+What time does the shop open,business_hours,ai_assisted_draft
+When do you close,business_hours,ai_assisted_draft
+What are your business hours,business_hours,ai_assisted_draft
+Is your shop open on Sunday,business_hours,ai_assisted_draft
+Do you work on weekends,business_hours,ai_assisted_draft
+When can I visit the service center,business_hours,ai_assisted_draft
+Are you open today,business_hours,ai_assisted_draft
+What is your closing time,business_hours,ai_assisted_draft
+Tell me your opening schedule,business_hours,ai_assisted_draft
+Do you take repairs in the evening,business_hours,ai_assisted_draft
+Is the shop open during lunch,business_hours,ai_assisted_draft
+What time does reception start,business_hours,ai_assisted_draft
+Are you closed on public holidays,business_hours,ai_assisted_draft
+What days do you operate,business_hours,ai_assisted_draft
+Can I visit before nine in the morning,business_hours,ai_assisted_draft
+What time should I come to the shop,business_hours,ai_assisted_draft
+Are you available on Friday,business_hours,ai_assisted_draft
+What are your working days,business_hours,ai_assisted_draft
+Is the service counter open at night,business_hours,ai_assisted_draft
+When does the repair center shut,business_hours,ai_assisted_draft
+Do you have Saturday opening hours,business_hours,ai_assisted_draft
+What is the daily shop timetable,business_hours,ai_assisted_draft
+Are you open right now,business_hours,ai_assisted_draft
+When does business start tomorrow,business_hours,ai_assisted_draft
+Tell me the office timings,business_hours,ai_assisted_draft
+What are today's store hours,business_hours,ai_assisted_draft
+Shop opening time plz,business_hours,ai_assisted_draft
+When is the shop closed,business_hours,ai_assisted_draft
+What days is the repair shop available,business_hours,ai_assisted_draft
+Shop kitne baje khulti hai,business_hours,ai_assisted_draft
+What services do you offer,service_information,ai_assisted_draft
+Do you repair laptops,service_information,ai_assisted_draft
+Can your shop fix tablets,service_information,ai_assisted_draft
+Which brands do you support,service_information,ai_assisted_draft
+Do you replace phone screens,service_information,ai_assisted_draft
+What kinds of devices do you service,service_information,ai_assisted_draft
+Do you offer battery replacement,service_information,ai_assisted_draft
+Can you repair water damaged phones,service_information,ai_assisted_draft
+Do you provide software installation,service_information,ai_assisted_draft
+Tell me your repair services,service_information,ai_assisted_draft
+Do you fix Android devices,service_information,ai_assisted_draft
+Can you service an iPhone,service_information,ai_assisted_draft
+Do you repair charging ports,service_information,ai_assisted_draft
+Are computer repairs available,service_information,ai_assisted_draft
+Does your shop handle motherboard repairs,service_information,ai_assisted_draft
+What type of maintenance is offered,service_information,ai_assisted_draft
+Do you sell or replace spare parts,service_information,ai_assisted_draft
+Can you repair broken phone cameras,service_information,ai_assisted_draft
+Are speaker repairs part of your services,service_information,ai_assisted_draft
+Which device categories are accepted,service_information,ai_assisted_draft
+Do you fix gaming consoles,service_information,ai_assisted_draft
+Do you offer data recovery services,service_information,ai_assisted_draft
+Is a diagnostic service available,service_information,ai_assisted_draft
+Can you fix damaged laptop keyboards,service_information,ai_assisted_draft
+What repair options are available at your center,service_information,ai_assisted_draft
+Do you work on smartwatches,service_information,ai_assisted_draft
+Do you repair mobile phones of all brands,service_information,ai_assisted_draft
+Service list please,service_information,ai_assisted_draft
+Which repairs can your technicians perform,service_information,ai_assisted_draft
+Ap konsi devices repair karte hain,service_information,ai_assisted_draft
+How long will my repair take,repair_duration,ai_assisted_draft
+When will my device be fixed,repair_duration,ai_assisted_draft
+What is the expected completion date,repair_duration,ai_assisted_draft
+How many days until the repair is finished,repair_duration,ai_assisted_draft
+Do you have an ETA for my ticket,repair_duration,ai_assisted_draft
+When should the technician finish,repair_duration,ai_assisted_draft
+How much longer will my repair need,repair_duration,ai_assisted_draft
+Tell me the estimated repair duration,repair_duration,ai_assisted_draft
+Can my laptop be fixed by tomorrow,repair_duration,ai_assisted_draft
+When is the expected repair completion,repair_duration,ai_assisted_draft
+What is the turnaround time for my job,repair_duration,ai_assisted_draft
+How long until my phone is working again,repair_duration,ai_assisted_draft
+Will my repair take another week,repair_duration,ai_assisted_draft
+Can you check my expected finish time,repair_duration,ai_assisted_draft
+When is the repair scheduled to end,repair_duration,ai_assisted_draft
+How much time is left on my repair,repair_duration,ai_assisted_draft
+I need the completion estimate,repair_duration,ai_assisted_draft
+What date will my service be completed,repair_duration,ai_assisted_draft
+How soon do you expect the repair to finish,repair_duration,ai_assisted_draft
+Is there a deadline for my repair job,repair_duration,ai_assisted_draft
+When do you expect the work to be done,repair_duration,ai_assisted_draft
+How many hours does my repair still need,repair_duration,ai_assisted_draft
+Tell me the estimated finish date,repair_duration,ai_assisted_draft
+Will fixing my tablet take several days,repair_duration,ai_assisted_draft
+When will the repair work be over,repair_duration,ai_assisted_draft
+Can I see the ETA on my service order,repair_duration,ai_assisted_draft
+Repair duration plz,repair_duration,ai_assisted_draft
+Expected repair finish time,repair_duration,ai_assisted_draft
+How soon will the technician complete the job,repair_duration,ai_assisted_draft
+Repair mein kitna waqt lagega,repair_duration,ai_assisted_draft
+What information do I need to register a repair,required_information,ai_assisted_draft
+Do I need my device serial number,required_information,ai_assisted_draft
+What should I bring to the repair shop,required_information,ai_assisted_draft
+Which details are required for a service ticket,required_information,ai_assisted_draft
+Do you need my purchase receipt,required_information,ai_assisted_draft
+What documents are needed for device intake,required_information,ai_assisted_draft
+Should I bring the charger with my laptop,required_information,ai_assisted_draft
+Do I need to provide the device model,required_information,ai_assisted_draft
+What information should I give the receptionist,required_information,ai_assisted_draft
+How do I find the details needed to book a repair,required_information,ai_assisted_draft
+Is my phone number required for registration,required_information,ai_assisted_draft
+What paperwork do you need when I drop off a device,required_information,ai_assisted_draft
+Do I need to back up my data before service,required_information,ai_assisted_draft
+What do I need to prepare before bringing my phone,required_information,ai_assisted_draft
+Do you require identification at intake,required_information,ai_assisted_draft
+What fields must I fill for a repair request,required_information,ai_assisted_draft
+Which device information is necessary,required_information,ai_assisted_draft
+Should I remove my SIM card before repair,required_information,ai_assisted_draft
+What should I tell you about the device fault,required_information,ai_assisted_draft
+Can I register without a serial reference,required_information,ai_assisted_draft
+Do you need the brand and model of my tablet,required_information,ai_assisted_draft
+Is a description of the problem required,required_information,ai_assisted_draft
+Which accessories should I bring along,required_information,ai_assisted_draft
+What should be ready before a repair visit,required_information,ai_assisted_draft
+What details do you collect at reception,required_information,ai_assisted_draft
+Do I need my original device box,required_information,ai_assisted_draft
+Repair intake requirements please,required_information,ai_assisted_draft
+What information is needed to start a service job,required_information,ai_assisted_draft
+What should I take with my faulty laptop,required_information,ai_assisted_draft
+Repair ke liye kya cheezen chahiye,required_information,ai_assisted_draft
+Thank you,thank_you,ai_assisted_draft
+Thanks a lot,thank_you,ai_assisted_draft
+I appreciate your help,thank_you,ai_assisted_draft
+That was helpful thanks,thank_you,ai_assisted_draft
+Shukriya,thank_you,ai_assisted_draft
+Thanks for the information,thank_you,ai_assisted_draft
+Many thanks assistant,thank_you,ai_assisted_draft
+I am grateful for your help,thank_you,ai_assisted_draft
+Thank you for explaining,thank_you,ai_assisted_draft
+Great help thanks,thank_you,ai_assisted_draft
+Much appreciated,thank_you,ai_assisted_draft
+Thanks for your support,thank_you,ai_assisted_draft
+You helped me a lot,thank_you,ai_assisted_draft
+Thank you very much,thank_you,ai_assisted_draft
+Cheers for the help,thank_you,ai_assisted_draft
+That answers my question thank you,thank_you,ai_assisted_draft
+Thanks for clarifying,thank_you,ai_assisted_draft
+I appreciate the update,thank_you,ai_assisted_draft
+Thanks for taking the time,thank_you,ai_assisted_draft
+You have been helpful,thank_you,ai_assisted_draft
+Thanks so much,thank_you,ai_assisted_draft
+Really appreciate it,thank_you,ai_assisted_draft
+Thank you repair team,thank_you,ai_assisted_draft
+Thanks for guiding me,thank_you,ai_assisted_draft
+I am thankful for your answer,thank_you,ai_assisted_draft
+Thx,thank_you,ai_assisted_draft
+Thanks buddy,thank_you,ai_assisted_draft
+Thank you kindly,thank_you,ai_assisted_draft
+Bohat shukriya,thank_you,ai_assisted_draft
+I appreciate your assistance,thank_you,ai_assisted_draft
+What is the capital of France,out_of_scope,ai_assisted_draft
+Tell me a joke about cats,out_of_scope,ai_assisted_draft
+Write a poem about rain,out_of_scope,ai_assisted_draft
+What is two plus two,out_of_scope,ai_assisted_draft
+Recommend a movie,out_of_scope,ai_assisted_draft
+How do I bake a cake,out_of_scope,ai_assisted_draft
+Who won the football match,out_of_scope,ai_assisted_draft
+What is the weather today,out_of_scope,ai_assisted_draft
+Give me a recipe for biryani,out_of_scope,ai_assisted_draft
+Can you book a flight,out_of_scope,ai_assisted_draft
+Translate this song,out_of_scope,ai_assisted_draft
+Tell me a bedtime story,out_of_scope,ai_assisted_draft
+What is the latest cricket score,out_of_scope,ai_assisted_draft
+Recommend a university,out_of_scope,ai_assisted_draft
+How do I grow tomatoes,out_of_scope,ai_assisted_draft
+Explain the history of Rome,out_of_scope,ai_assisted_draft
+Find a restaurant near me,out_of_scope,ai_assisted_draft
+Help me with my mathematics homework,out_of_scope,ai_assisted_draft
+Can you play a song,out_of_scope,ai_assisted_draft
+What is the price of gold,out_of_scope,ai_assisted_draft
+Tell me about astronomy,out_of_scope,ai_assisted_draft
+Give me an exercise plan,out_of_scope,ai_assisted_draft
+What is my horoscope,out_of_scope,ai_assisted_draft
+Can you order groceries,out_of_scope,ai_assisted_draft
+Write an essay about climate,out_of_scope,ai_assisted_draft
+How do I cook rice,out_of_scope,ai_assisted_draft
+What are the best tourist destinations,out_of_scope,ai_assisted_draft
+I want to learn guitar,out_of_scope,ai_assisted_draft
+What is the meaning of life,out_of_scope,ai_assisted_draft
+Mujhe cricket ki news batao,out_of_scope,ai_assisted_draft

@@ -1,0 +1,25 @@
+{
+  "dataset_provenance": {
+    "ai_assisted_draft": 600
+  },
+  "split_counts": {
+    "train": 400,
+    "validation": 100,
+    "test": 100
+  },
+  "seed": 42,
+  "tensorflow_version": "2.19.0",
+  "epochs_completed": 43,
+  "training_accuracy": 0.9950000047683716,
+  "validation_accuracy": 0.6299999952316284,
+  "test_accuracy_raw": 0.63,
+  "test_accuracy_with_rejection": 0.62,
+  "macro_precision": 0.6801587301587302,
+  "macro_recall": 0.6199999999999999,
+  "macro_f1": 0.6147278375219554,
+  "unknown_intent_recall": 1.0,
+  "threshold": 0.25,
+  "tflite_accuracy_with_rejection": 0.62,
+  "keras_tflite_prediction_agreement": 1.0,
+  "tflite_bytes": 147008
+}
