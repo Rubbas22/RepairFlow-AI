@@ -16,6 +16,12 @@ import com.rubbas.repairflow.databinding.ActivityLoginBinding;
 
 public class LoginActivity extends AppCompatActivity {
     private ActivityLoginBinding binding;
+    private boolean accountBusy;
+    private String pendingKey;
+    private final androidx.activity.result.ActivityResultLauncher<Intent> deviceCheck = registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+        String key=pendingKey; pendingKey=null;
+        if(result.getResultCode()==RESULT_OK && key!=null) resumeAccount(key);
+    });
     private static final String PREFS = "repairflow_welcome";
     private static final String THEME_MODE = "theme_mode";
 
@@ -36,6 +42,10 @@ public class LoginActivity extends AppCompatActivity {
         controller.setAppearanceLightStatusBars(!dark);
         controller.setAppearanceLightNavigationBars(!dark);
         binding.loginBack.setOnClickListener(v -> finish());
+        binding.loginSaved.setOnClickListener(v -> chooseAccount());
+        binding.loginSaved.setVisibility(AccountSessions.saved(this).isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+        if(savedInstanceState!=null)pendingKey=savedInstanceState.getString("pendingKey");
+        if(savedInstanceState==null&&getIntent().getBooleanExtra("chooseAccount",false))binding.getRoot().post(this::chooseAccount);
         binding.loginTheme.setImageResource(dark ? R.drawable.rf_welcome_ic_sun
                 : R.drawable.rf_welcome_ic_moon);
         binding.loginTheme.setContentDescription(getString(dark ? R.string.rf_welcome_light_mode
@@ -68,7 +78,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void validate() {
-        if (!binding.loginSubmit.isEnabled()) return;
+        if (accountBusy || pendingKey!=null || !binding.loginSubmit.isEnabled()) return;
         String email = binding.loginEmail.getText() == null ? "" :
                 binding.loginEmail.getText().toString().trim();
         String password = binding.loginPassword.getText() == null ? "" :
@@ -87,15 +97,47 @@ public class LoginActivity extends AppCompatActivity {
         }
         binding.loginSubmit.setEnabled(false);
         binding.loginSubmit.setText("Signing in…");
-        FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
+        final String key=AccountSessions.key(email);
+        accountBusy=true;
+        FirebaseAuth.getInstance(AccountSessions.app(this,key)).signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
+                    accountBusy=false;
                     binding.loginSubmit.setEnabled(true);
                     binding.loginSubmit.setText(R.string.rf_login_signin);
                     if (task.isSuccessful()) {
+                        AccountSessions.activate(this,key);
+                        binding.loginPassword.setText("");
                         WorkspaceActivity.open(this);
                     } else {
                         Toast.makeText(this, "Sign-in failed. Check your email, password and connection.", Toast.LENGTH_LONG).show();
                     }
                 });
+    }
+    @Override protected void onSaveInstanceState(Bundle state){state.putString("pendingKey",pendingKey);super.onSaveInstanceState(state);}
+    private void chooseAccount(){
+        if(accountBusy||pendingKey!=null)return;
+        java.util.Map<String,String> saved=AccountSessions.saved(this);
+        if(saved.isEmpty()){Toast.makeText(this,"Sign in once to add an account.",Toast.LENGTH_SHORT).show();return;}
+        String[] keys=saved.keySet().toArray(new String[0]);String[] labels=saved.values().toArray(new String[0]);
+        new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Switch account").setItems(labels,(d,i)->unlockAccount(keys[i])).setNegativeButton("Add another / cancel",null).show();
+    }
+    private void unlockAccount(String key){
+        android.app.KeyguardManager km=(android.app.KeyguardManager)getSystemService(KEYGUARD_SERVICE);
+        if(km!=null&&km.isDeviceSecure()){
+            Intent intent=km.createConfirmDeviceCredentialIntent("Unlock saved account","Confirm your device screen lock to switch accounts.");
+            if(intent!=null){pendingKey=key;deviceCheck.launch(intent);return;}
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Screen lock required").setMessage("Set a PIN, pattern or password in Android settings to use saved-account switching securely. You can still sign in normally.").setPositiveButton("OK",null).show();
+    }
+    private void resumeAccount(String key){
+        if(accountBusy)return;
+        FirebaseAuth a=FirebaseAuth.getInstance(AccountSessions.app(this,key));
+        if(a.getCurrentUser()==null){Toast.makeText(this,"Session expired. Sign in again.",Toast.LENGTH_LONG).show();return;}
+        accountBusy=true;binding.loginSubmit.setEnabled(false);binding.loginSaved.setEnabled(false);
+        a.getCurrentUser().getIdToken(true).addOnCompleteListener(this,t->{
+            accountBusy=false;binding.loginSubmit.setEnabled(true);binding.loginSaved.setEnabled(true);
+            if(t.isSuccessful()&&a.getCurrentUser()!=null){AccountSessions.activate(this,key);WorkspaceActivity.open(this);}
+            else Toast.makeText(this,"Could not restore account. Check internet or sign in again.",Toast.LENGTH_LONG).show();
+        });
     }
 }

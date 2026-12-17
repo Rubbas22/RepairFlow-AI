@@ -38,13 +38,18 @@ public class SignupActivity extends FlowActivity {
         if(pw.length()<8){password.setError("Use at least 8 characters");return;}
         if(!pw.equals(confirm.getText().toString())){confirm.setError("Passwords do not match");return;}
         submit.setEnabled(false);
-        FirebaseAuth.getInstance().createUserWithEmailAndPassword(e,pw).addOnCompleteListener(this,t->{
+        final String key=AccountSessions.key(e);
+        final com.google.firebase.FirebaseApp app=AccountSessions.app(this,key);
+        final FirebaseAuth auth=FirebaseAuth.getInstance(app);
+        auth.createUserWithEmailAndPassword(e,pw).addOnCompleteListener(this,t->{
             if(!t.isSuccessful()){submit.setEnabled(true);message("Could not create account. Check your connection or try signing in if already registered.");return;}
-            FirebaseUser u=FirebaseAuth.getInstance().getCurrentUser();
+            FirebaseUser u=auth.getCurrentUser();
             if(u==null){submit.setEnabled(true);return;}
-            FirebaseFirestore.getInstance().collection("users").document(u.getUid()).set(profile(u,n,ph)).addOnCompleteListener(this,w->{
+            FirebaseFirestore.getInstance(app).collection("users").document(u.getUid()).set(profile(u,n,ph)).addOnCompleteListener(this,w->{
                 submit.setEnabled(true);
                 if(!w.isSuccessful()) message("Account created, but profile setup needs retry. Sign in to finish setup.");
+                AccountSessions.activate(this,key);
+                password.setText("");confirm.setText("");
                 WorkspaceActivity.open(this);
             });
         });

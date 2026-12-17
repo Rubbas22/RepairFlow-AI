@@ -155,7 +155,8 @@ service cloud.firestore {
     function partKeys() { return ['name','sku','onHandQuantity','reorderThreshold','sellingPriceInPaisa']; }
     match /inventoryParts/{id} {
       allow read: if staff() || tech();
-      allow create, update: if owner() && fields(partKeys(),partKeys()) && partOK(request.resource.data);
+      allow create: if owner() && fields(partKeys(),partKeys()) && partOK(request.resource.data);
+      allow update: if fields(partKeys(),partKeys()) && partOK(request.resource.data) && (owner() || (hasRole('reception') && changed(['onHandQuantity'])));
       allow delete: if owner();
     }
     function paidTicket(id) { return get(/databases/$(database)/documents/repairTickets/$(id)); }

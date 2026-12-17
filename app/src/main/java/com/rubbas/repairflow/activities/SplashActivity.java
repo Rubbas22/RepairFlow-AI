@@ -65,15 +65,15 @@ public class SplashActivity extends AppCompatActivity {
                 .setDuration(650)
                 .start();
 
-        // Navigate to welcome screen
+        // Always show sign-in / saved-account selection first
         handler.postDelayed(() -> {
 
             Intent intent = new Intent(
                     SplashActivity.this,
-                    com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null
-                            ? WelcomeActivity.class : WorkspaceActivity.class
+                    LoginActivity.class
             );
 
+            AccountSessions.clearActive();
             startActivity(intent);
             finish();
 

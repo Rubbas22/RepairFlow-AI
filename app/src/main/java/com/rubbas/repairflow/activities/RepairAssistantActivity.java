@@ -22,8 +22,8 @@ import java.util.concurrent.Executors;
 /** Offline intent inference; live record answers are read-only and authorized by Firestore. */
 public final class RepairAssistantActivity extends FlowActivity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private final FirebaseAuth auth=FirebaseAuth.getInstance();
-    private final FirebaseFirestore db=FirebaseFirestore.getInstance();
+    private FirebaseAuth auth;
+    private FirebaseFirestore db;
     private RepairIntentModel model; // only accessed on worker
     private String uid;
     private boolean ready=false,busy=false,closed=false;
@@ -35,6 +35,8 @@ public final class RepairAssistantActivity extends FlowActivity {
     private final FirebaseAuth.AuthStateListener accountListener=a->{if(!sameUser())finish();};
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
+        com.google.firebase.FirebaseApp app=AccountSessions.current(this);if(app==null){finish();return;}
+        auth=FirebaseAuth.getInstance(app);db=FirebaseFirestore.getInstance(app);
         FirebaseUser u=auth.getCurrentUser();if(u==null){finish();return;}uid=u.getUid();
         safeContent(R.layout.activity_rf_ai_chat);
         input=findViewById(R.id.ai_input);state=findViewById(R.id.ai_state);scroll=findViewById(R.id.ai_scroll);messages=findViewById(R.id.ai_messages);send=findViewById(R.id.ai_send);
@@ -47,8 +49,8 @@ public final class RepairAssistantActivity extends FlowActivity {
         setControls();bubble("RepairFlow Assistant","Hello! Ask me about repair status, estimates, collection or common device problems. My small trained model understands English and some Roman Urdu. Live repair information requires internet access.",false);
         worker.execute(()->{try{model=new RepairIntentModel(getApplicationContext());runOnUiThread(()->{if(!alive())return;ready=true;state.setText("On-device AI • Live records when online");setControls();});}catch(Exception|LinkageError e){runOnUiThread(()->{if(!alive())return;state.setText("Model unavailable");bubble("Assistant","The local model could not load. Return to the dashboard and reopen the assistant after checking the installation.",false);});}});
     }
-    @Override protected void onStart(){super.onStart();auth.addAuthStateListener(accountListener);}
-    @Override protected void onStop(){auth.removeAuthStateListener(accountListener);super.onStop();}
+    @Override protected void onStart(){super.onStart();if(auth!=null)auth.addAuthStateListener(accountListener);}
+    @Override protected void onStop(){if(auth!=null)auth.removeAuthStateListener(accountListener);super.onStop();}
     @Override protected void onDestroy(){closed=true;worker.execute(()->{if(model!=null){model.close();model=null;}});worker.shutdown();super.onDestroy();}
     private boolean sameUser(){FirebaseUser u=auth.getCurrentUser();return u!=null&&Objects.equals(uid,u.getUid());}
     private boolean alive(){return !closed&&!isFinishing()&&!isDestroyed()&&sameUser();}
