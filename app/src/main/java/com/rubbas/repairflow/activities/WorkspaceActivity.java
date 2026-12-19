@@ -258,6 +258,10 @@ public class WorkspaceActivity extends FlowActivity {
     private void repairDetails(DocumentSnapshot d){
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(4),dp(18),dp(20));
         card(panel,str(d,"deviceLabel"),str(d,"reportedIssue")+"\nTicket: "+d.getId(),pretty(str(d,"status")),null);
+        final AlertDialog[] detailDialog=new AlertDialog[1];
+        label(panel,"Next action");
+        card(panel,"What happens next?",workflowHint(d),"WORKFLOW",null);
+        addWorkflowButtons(panel,d,()->{if(detailDialog[0]!=null)detailDialog[0].dismiss();});
         label(panel,"Repair progress");String current=str(d,"status");String[] steps={"requested","received","under_inspection","awaiting_approval","approved","in_repair","quality_testing","ready_for_pickup","delivered"};int position=Arrays.asList(steps).indexOf(current);if(current.equals("awaiting_parts"))position=5;
         for(int i=0;i<steps.length;i++){String mark=i==position?"●  ":"○  ";TextView line=text(mark+pretty(steps[i])+(i==position?"  ·  Current":""),13,i==position?R.color.rf_v3_accent:R.color.rf_v3_muted,i==position);line.setPadding(dp(9),dp(7),0,dp(7));panel.addView(line);}if(current.equals("awaiting_parts")||position<0)panel.addView(text("Actual status: "+pretty(current),13,R.color.rf_v3_accent,true));panel.addView(text("Workflow guide; actual recorded changes appear below.",11,R.color.rf_v3_muted,false));
         label(panel,"Recorded status changes");LinearLayout history=new LinearLayout(this);history.setOrientation(LinearLayout.VERTICAL);panel.addView(history);history.addView(text("Loading verified history…",12,R.color.rf_v3_muted,false));d.getReference().collection("statusEvents").orderBy("at",Query.Direction.DESCENDING).limit(30).get(Source.SERVER).addOnSuccessListener(this,result->{history.removeAllViews();if(result.isEmpty())history.addView(text("No recorded transition history yet. Older tickets were not backfilled.",12,R.color.rf_v3_muted,false));for(DocumentSnapshot event:result.getDocuments()){Date at=event.getDate("at");TextView item=text(pretty(str(event,"from"))+" → "+pretty(str(event,"to"))+"\n"+(at==null?"Time unavailable":java.text.DateFormat.getDateTimeInstance().format(at)),12,R.color.rf_v3_ink,false);item.setPadding(0,dp(6),0,dp(6));history.addView(item);}}).addOnFailureListener(this,e->{history.removeAllViews();history.addView(text("Could not load history.",12,R.color.rf_v3_muted,false));});
@@ -267,7 +271,7 @@ public class WorkspaceActivity extends FlowActivity {
         if(current.equals("ready_for_pickup")||current.equals("delivered")){label(panel,"Collection & warranty");card(panel,current.equals("delivered")?"Device delivered":"Secure pickup","30-day repair service policy. Pickup verification is required before handover.",pretty(current),null);
             if(current.equals("ready_for_pickup")){if("customer".equals(role))button(panel,"Generate / show pickup QR",()->showPickupPass(d));if(staff()){button(panel,"Scan pickup QR",()->scanPickup(d));button(panel,"Enter pickup code",()->manualPickup(d));}}
         }
-        android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(panel);AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Repair details").setView(scroll).setNegativeButton("Close",null).setPositiveButton("Actions",(a,b)->ticketActions(d)).create();dialog.show();
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this);scroll.addView(panel);AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Repair details").setView(scroll).setNegativeButton("Close",null).setPositiveButton("Actions",(a,b)->ticketActions(d)).create();detailDialog[0]=dialog;dialog.show();
     }
     private void newTicket(DocumentSnapshot device){form("New repair ticket",new String[]{"Reported issue","Physical condition","Expected completion (optional)"},new String[]{"","",""},v->{if(!required(v[0]))return false;DocumentReference ref=db.collection("repairTickets").document();save(ref.set(map("ticketId",ref.getId(),"customerUid",str(device,"customerUid"),"customerId",str(device,"customerId"),"deviceId",device.getId(),"deviceLabel",str(device,"brand")+" "+str(device,"model"),"reportedIssue",v[0],"physicalCondition",v[1],"eta",v[2],"status","received","assignedTechnicianId","","createdBy",uid,"diagnosis","","estimatePaisa",0L,"approvalStatus","draft","createdAt",FieldValue.serverTimestamp(),"updatedAt",FieldValue.serverTimestamp())),null);return true;});}
     private void requestOwnRepair(DocumentSnapshot device){
@@ -283,9 +287,10 @@ public class WorkspaceActivity extends FlowActivity {
         labels.add("View complete details");actions.add(()->new AlertDialog.Builder(this).setTitle(str(d,"deviceLabel")).setMessage("Ticket: "+d.getId()+"\nStatus: "+pretty(str(d,"status"))+"\nIssue: "+str(d,"reportedIssue")+"\nCondition: "+str(d,"physicalCondition")+"\nDiagnosis (customer-visible): "+str(d,"diagnosis")+"\nExpected completion: "+str(d,"eta")+"\nEstimate: "+money(num(d,"estimatePaisa"))+"\nApproval: "+pretty(str(d,"approvalStatus"))).setPositiveButton("Close",null).show());
         boolean closed=Arrays.asList("delivered","cancelled","unrepairable").contains(str(d,"status"));
         if(staff()&&!closed){labels.add("Edit issue / condition / ETA");actions.add(()->form("Repair details",new String[]{"Issue","Condition","Expected completion"},new String[]{str(d,"reportedIssue"),str(d,"physicalCondition"),str(d,"eta")},v->{if(!required(v[0]))return false;updateTicket(d,map("reportedIssue",v[0],"physicalCondition",v[1],"eta",v[2]));return true;}));labels.add("Assign technician");actions.add(()->pick("Select technician",db.collection("users").whereEqualTo("role","technician"),"name",u->updateTicket(d,map("assignedTechnicianId",u.getId()))));}
-        if((staff()||tech())&&!closed){labels.add("Inspection checklist");actions.add(()->inspection(d));labels.add("Attach / replace photo evidence");actions.add(()->{photoTicketId=d.getId();photoPicker.launch("image/*");});labels.add("Record diagnosis");actions.add(()->form("Customer-visible diagnosis",new String[]{"Diagnosis"},new String[]{str(d,"diagnosis")},v->{if(!required(v[0]))return false;updateTicket(d,map("diagnosis",v[0]));return true;}));labels.add("Update repair status");actions.add(()->status(d));}
-        if(staff()&&!closed&&Arrays.asList("received","under_inspection","awaiting_approval").contains(str(d,"status"))){labels.add("Send estimate for approval");actions.add(()->form("Estimate",new String[]{"Total amount in PKR"},new String[]{""},v->{try{long p=new java.math.BigDecimal(v[0]).movePointRight(2).longValueExact();if(p<0||p>1000000000L)throw new ArithmeticException();updateTicket(d,map("estimatePaisa",p,"approvalStatus","sent","status","awaiting_approval"));return true;}catch(Exception e){message("Enter a valid non-negative amount (up to two decimal places).");return false;}}));}
-        if(role.equals("customer")&&str(d,"status").equals("awaiting_approval")&&str(d,"approvalStatus").equals("sent")){labels.add("Approve estimate");actions.add(()->confirm("Approve "+money(num(d,"estimatePaisa")),()->updateTicket(d,map("approvalStatus","approved","status","approved"))));labels.add("Decline estimate");actions.add(()->confirm("Decline estimate",()->updateTicket(d,map("approvalStatus","declined","status","under_inspection"))));}
+        if((staff()||tech())&&!closed){labels.add("Inspection checklist");actions.add(()->inspection(d));labels.add("Attach / replace photo evidence");actions.add(()->{photoTicketId=d.getId();photoPicker.launch("image/*");});labels.add("Record diagnosis");actions.add(()->form("Customer-visible diagnosis",new String[]{"Diagnosis"},new String[]{str(d,"diagnosis")},v->{if(!required(v[0]))return false;updateTicket(d,map("diagnosis",v[0]));return true;}));labels.add("Next repair step");actions.add(()->status(d));}
+        if(staff()&&!closed&&Arrays.asList("received","under_inspection","awaiting_approval").contains(str(d,"status"))){labels.add("Send / revise estimate for approval");actions.add(()->sendEstimate(d));}
+        if(customerCanDecide(d)){labels.add("Approve estimate");actions.add(()->decideEstimate(d,true));labels.add("Decline estimate");actions.add(()->decideEstimate(d,false));}
+        if(!closed&&(staff()||(tech()&&"under_inspection".equals(str(d,"status"))))){labels.add("Cancellation / unrepairable");actions.add(()->exceptionActions(d));}
         if(owner()&&str(d,"status").equals("cancelled")){labels.add("Delete cancelled ticket");actions.add(()->confirm("Permanently delete cancelled ticket",()->save(d.getReference().delete(),null)));}
         if("ready_for_pickup".equals(str(d,"status"))){
             if("customer".equals(role)){labels.add("Show private pickup pass");actions.add(()->showPickupPass(d));}
@@ -301,15 +306,77 @@ public class WorkspaceActivity extends FlowActivity {
         String[] checks={"Physical condition recorded","Customer-reported issue confirmed","Component diagnosis completed","Final safety and functionality checks"};boolean[] selected=new boolean[4];long mask=num(d,"inspectionChecks");for(int n=0;n<4;n++)selected[n]=(mask&(1L<<n))!=0;
         new AlertDialog.Builder(this).setTitle("Device inspection").setMultiChoiceItems(checks,selected,(dialog,which,checked)->selected[which]=checked).setNegativeButton("Cancel",null).setPositiveButton("Save",(dialog,which)->{long value=0;for(int n=0;n<4;n++)if(selected[n])value|=1L<<n;updateTicket(d,map("inspectionChecks",value));}).show();
     }
-    private void status(DocumentSnapshot d){String old=str(d,"status");List<String> next=new ArrayList<>();switch(old){case "requested":if(staff())next.add("received");break;case "received":next.add("under_inspection");break;case "under_inspection":next.add("unrepairable");break;case "approved":next.add("in_repair");break;case "in_repair":next.add("awaiting_parts");next.add("quality_testing");break;case "awaiting_parts":next.add("in_repair");break;case "quality_testing":next.add("in_repair");next.add("ready_for_pickup");break;case "ready_for_pickup":if(staff()){message("Use Scan pickup QR or Enter pickup code to deliver the device.");return;}break;}if(staff())next.add("cancelled");if(next.isEmpty()){message("No status changes are available.");return;}String[] display=new String[next.size()];for(int i=0;i<display.length;i++)display[i]=pretty(next.get(i));options("Change status",display,i->updateTicket(d,map("status",next.get(i))));}
-    private void updateTicket(DocumentSnapshot d,Map<String,Object> m){
+    private boolean customerCanDecide(DocumentSnapshot d){return "customer".equals(role)&&uid.equals(str(d,"customerUid"))&&"awaiting_approval".equals(str(d,"status"))&&"sent".equals(str(d,"approvalStatus"));}
+    private boolean canWork(DocumentSnapshot d){return staff()||(tech()&&uid.equals(str(d,"assignedTechnicianId")));}
+    private String workflowHint(DocumentSnapshot d){
+        String state=str(d,"status");boolean work=canWork(d);
+        switch(state){
+            case "requested":return staff()?"Confirm physical receipt of the device.":"Wait for reception to receive your device.";
+            case "received":return work?"Start inspection and record the diagnosis.":"Your device has been received. Inspection comes next.";
+            case "under_inspection":return staff()?(str(d,"diagnosis").isEmpty()?"Record the diagnosis, then send the repair estimate for customer approval.":"Diagnosis is recorded. Send an estimate to request customer approval."):work?"Complete inspection by recording the diagnosis and checklist. Reception or owner will send the estimate.":"The technician is inspecting your device. Wait for the estimate.";
+            case "awaiting_approval":return customerCanDecide(d)?"Review the repair cost and approve or decline it.":staff()?"Waiting for customer approval. You may revise the estimate if necessary.":"Waiting for customer approval. Repair cannot begin yet.";
+            case "approved":return work?"Estimate approved. Start the repair.":"Your estimate is approved. The technician can now start repairing.";
+            case "in_repair":return work?"Repair the device, then start quality testing. If parts are missing, mark Awaiting parts.":"Your device is being repaired.";
+            case "awaiting_parts":return work?"Resume repair when the required parts are available.":"Repair is waiting for spare parts.";
+            case "quality_testing":return work?"Check safety and functionality before marking the device ready for pickup.":"Your device is undergoing quality testing.";
+            case "ready_for_pickup":return staff()?"Verify the customer's QR or pickup code before delivery.":"customer".equals(role)?"Show your private pickup pass at reception.":"Reception will verify the pickup pass and deliver the device.";
+            case "delivered":return "Device delivered. Payment receipt and warranty details are available to authorized users.";
+            case "cancelled":case "unrepairable":return "This ticket is closed. No further repair status changes are available.";
+            default:return "No guided action is available for this status.";
+        }
+    }
+    private void guideButton(LinearLayout panel,String title,Runnable close,Runnable action){button(panel,title,()->{if(busy){message("Please finish the current save first.");return;}close.run();action.run();});}
+    private void addWorkflowButtons(LinearLayout panel,DocumentSnapshot d,Runnable close){
+        String state=str(d,"status");boolean work=canWork(d);
+        switch(state){
+            case "requested":if(staff())guideButton(panel,"Confirm device received",close,()->advance(d,"received"));break;
+            case "received":if(work)guideButton(panel,"Start inspection",close,()->advance(d,"under_inspection"));break;
+            case "under_inspection":
+                if(work){guideButton(panel,"Complete inspection / record diagnosis",close,()->completeInspection(d));guideButton(panel,"Inspection checklist",close,()->inspection(d));}
+                if(staff())guideButton(panel,"Send estimate for approval",close,()->sendEstimate(d));break;
+            case "awaiting_approval":
+                if(customerCanDecide(d)){guideButton(panel,"Approve "+money(num(d,"estimatePaisa")),close,()->decideEstimate(d,true));guideButton(panel,"Decline estimate",close,()->decideEstimate(d,false));}
+                else if(staff())guideButton(panel,"Revise estimate",close,()->sendEstimate(d));break;
+            case "approved":if(work)guideButton(panel,"Start repair",close,()->advance(d,"in_repair"));break;
+            case "in_repair":if(work){guideButton(panel,"Start quality testing",close,()->advance(d,"quality_testing"));guideButton(panel,"Waiting for parts",close,()->advance(d,"awaiting_parts"));}break;
+            case "awaiting_parts":if(work)guideButton(panel,"Resume repair",close,()->advance(d,"in_repair"));break;
+            case "quality_testing":if(work){guideButton(panel,"Quality passed · ready for pickup",close,()->advance(d,"ready_for_pickup"));guideButton(panel,"Return to repair",close,()->advance(d,"in_repair"));}break;
+            case "ready_for_pickup":if(staff())guideButton(panel,"Scan customer pickup QR",close,()->scanPickup(d));else if("customer".equals(role))guideButton(panel,"Show private pickup QR",close,()->showPickupPass(d));break;
+        }
+    }
+    private void advance(DocumentSnapshot d,String target){confirm("Mark as "+pretty(target),()->updateTicket(d,map("status",target)));}
+    private void completeInspection(DocumentSnapshot d){
+        if(!canWork(d)||!"under_inspection".equals(str(d,"status")))return;
+        form("Complete inspection — record diagnosis",new String[]{"Customer-visible diagnosis"},new String[]{str(d,"diagnosis")},v->{if(!required(v[0])||v[0].length()>500){message("Enter a diagnosis of up to 500 characters.");return false;}updateTicket(d,map("diagnosis",v[0]),()->message(staff()?"Diagnosis saved. Reopen the ticket and send the estimate.":"Diagnosis saved. Reception or owner can now send the estimate."));return true;});
+    }
+    private void sendEstimate(DocumentSnapshot d){
+        if(!staff()||!Arrays.asList("received","under_inspection","awaiting_approval").contains(str(d,"status")))return;
+        if(str(d,"diagnosis").trim().isEmpty()){message("Record the diagnosis before sending the estimate.");return;}
+        form("Send estimate for customer approval",new String[]{"Total amount in PKR"},new String[]{"draft".equals(str(d,"approvalStatus"))?"":java.math.BigDecimal.valueOf(num(d,"estimatePaisa"),2).toPlainString()},v->{try{long p=new java.math.BigDecimal(v[0]).movePointRight(2).longValueExact();if(p<0||p>1000000000L)throw new ArithmeticException();updateTicket(d,map("estimatePaisa",p,"approvalStatus","sent","status","awaiting_approval"));return true;}catch(Exception e){message("Enter a valid non-negative amount (up to two decimal places).");return false;}});
+    }
+    private void decideEstimate(DocumentSnapshot d,boolean approve){if(!customerCanDecide(d))return;confirm(approve?"Approve "+money(num(d,"estimatePaisa")):"Decline estimate",()->updateTicket(d,map("approvalStatus",approve?"approved":"declined","status",approve?"approved":"under_inspection")));}
+    private void exceptionActions(DocumentSnapshot d){
+        if(closed(d)||!canWork(d))return;List<String> labels=new ArrayList<>();List<String> targets=new ArrayList<>();
+        if(staff()){labels.add("Cancel repair");targets.add("cancelled");}
+        if("under_inspection".equals(str(d,"status"))){labels.add("Mark unrepairable");targets.add("unrepairable");}
+        if(labels.isEmpty()){message("No exception actions are available.");return;}
+        options("Close repair without completion",labels.toArray(new String[0]),i->advance(d,targets.get(i)));
+    }
+    private void status(DocumentSnapshot d){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(18),dp(8),dp(18),dp(16));
+        card(panel,pretty(str(d,"status")),workflowHint(d),"NEXT STEP",null);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Next repair step").setView(panel).setNegativeButton("Close",null).create();
+        addWorkflowButtons(panel,d,dialog::dismiss);dialog.show();
+    }
+    private void updateTicket(DocumentSnapshot d,Map<String,Object> m){updateTicket(d,m,null);}
+    private void updateTicket(DocumentSnapshot d,Map<String,Object> m,Runnable after){
         if(busy)return;
         m.put("updatedAt",FieldValue.serverTimestamp());
         DocumentReference event=d.getReference().collection("statusEvents").document();
         save(db.runTransaction(tx->{DocumentSnapshot current=tx.get(d.getReference());
             if(!current.exists() || !Objects.equals(current.get("updatedAt"),d.get("updatedAt"))) throw new FirebaseFirestoreException("Ticket has changed. Reopen the latest record.", FirebaseFirestoreException.Code.ABORTED);
             tx.update(d.getReference(),m);if(m.containsKey("status")&&!Objects.equals(m.get("status"),str(current,"status")))tx.set(event,map("from",str(current,"status"),"to",m.get("status"),"at",FieldValue.serverTimestamp(),"actor",uid));return null;
-        }),null);
+        }),after);
     }
     private void attachEvidence(String id,android.net.Uri uri){
         if(busy||role==null||(!staff()&&!tech())){message("Sign in as authorized staff before attaching evidence.");return;}busy=true;String actor=uid;
