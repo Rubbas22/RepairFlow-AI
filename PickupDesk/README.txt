@@ -1,0 +1,12 @@
+RepairFlow AI | Customer pickup viewer for Windows 11
+
+Extract and copy the whole PickupDesk folder next to app in your existing RepairFlowAI project.
+Example: C:\Users\YZ\AndroidStudioProjects\RepairFlowAI\PickupDesk\Start-Pickup.cmd
+Use the existing app/google-services.json. No service account or admin key. Python 3.12 with Tk required. No pip install.
+Double-click Start-Pickup.cmd. Use one window on a trusted laptop. Sign in with the CUSTOMER account associated with your test ticket, not Reception. Keep it running and online. The login goes directly to Firebase Auth. The script reads only the selected customer's tickets under the current rules and creates missing pickup passes on ready tickets using server timestamps. Existing passes are reused.
+Use your phone for technician/reception. For an approved repair, finish quality testing and mark it Ready for pickup. Within the next successful sync (15-second interval), the laptop shows the pass. Select other tickets in the list if needed. Click Refresh now to check immediately.
+On the phone use Reception > matching repair > Scan customer pickup QR. Confirm only at physical handover. No phone USB, new APK or new Firestore rules needed for this tool if current pickup rules are published.
+PNGs: project\.gradle\RepairFlowPickup\RF1-<ticket ID>.png. Open QR folder shows them. These are private collection credentials. Never share, screenshot, force-add to Git or leave visible. The existing project ignores .gradle. Sign out before switching customer. Local copies removed on next successful sync after delivery, normal logout or window close. If the laptop crashes or a file is locked, manually clear that folder. Closing the viewer does not revoke the Firebase pass. The Android app verifies delivery against Firebase.
+Use test accounts in a class demo. For real handovers the customer should control their own pass. Never ask a customer for their password. The viewer does not sign in as staff or watch all customers. The selected customer must have an active profile. Polling while open uses Firestore reads. Close it after use.
+HTTP 400/403: check email/password, assigned profile, published rules and Firebase restrictions. Android-only API key restrictions or App Check enforcement can prevent desktop login. Keep restrictions intact. Existing mobile fallback: customer > Show private pickup QR > note 16 characters privately > Reception > Enter pickup code. Clear any note afterwards.
+Tested with mock data and an independent QR decoder. Windows GUI, real Firebase and phone scan not verified.

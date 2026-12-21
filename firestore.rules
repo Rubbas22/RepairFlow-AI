@@ -153,11 +153,46 @@ service cloud.firestore {
       && d.reorderThreshold is int && d.reorderThreshold >= 0 && d.reorderThreshold <= 1000000
       && d.sellingPriceInPaisa is int && d.sellingPriceInPaisa >= 0 && d.sellingPriceInPaisa <= 1000000000; }
     function partKeys() { return ['name','sku','onHandQuantity','reorderThreshold','sellingPriceInPaisa']; }
+    function validCatalog(p) {
+      return partOK(p) && p.get('costPaisa',0) is int && p.get('costPaisa',0) >= 0 && p.get('costPaisa',0) <= 1000000000;
+    }
+    function paired(id,p) {
+      let mid=p.lastMove;
+      let path=/databases/$(database)/documents/stockMovements/$(mid);
+      return mid.matches('[a-zA-Z0-9]{20}') && !exists(path) && getAfter(path).data.partId == id;
+    }
     match /inventoryParts/{id} {
       allow read: if staff() || tech();
-      allow create: if owner() && fields(partKeys(),partKeys()) && partOK(request.resource.data);
-      allow update: if fields(partKeys(),partKeys()) && partOK(request.resource.data) && (owner() || (hasRole('reception') && changed(['onHandQuantity'])));
-      allow delete: if owner();
+      allow create: if owner() && fields(partKeys().concat(['costPaisa','lastMove']),partKeys().concat(['costPaisa','lastMove']))
+        && validCatalog(request.resource.data) && paired(id,request.resource.data);
+      allow update: if validCatalog(request.resource.data) && (
+        (owner() && changed(['name','sku','sellingPriceInPaisa','costPaisa','reorderThreshold']) && 'costPaisa' in request.resource.data)
+        || ((staff() || tech()) && changed(['onHandQuantity','lastMove'])
+          && request.resource.data.onHandQuantity != resource.data.onHandQuantity && paired(id,request.resource.data)));
+      allow delete: if owner() && resource.data.onHandQuantity == 0;
+    }
+    function repairIssue(m) {
+      let t=ticket(m.ticketId).data;
+      return m.delta < 0 && m.unitCost >= 0 && t.status == 'in_repair' && t.approvalStatus == 'approved'
+        && (staff() || (tech() && t.assignedTechnicianId == request.auth.uid));
+    }
+    function validMove(mid,m) {
+      let path=/databases/$(database)/documents/inventoryParts/$(m.partId);
+      let p=getAfter(path).data;
+      return p.lastMove == mid && p.name == m.name && p.sku == m.sku && m.unitCost == p.get('costPaisa',-1)
+        && m.actor == request.auth.uid && m.createdAt == request.time
+        && m.before is int && m.after is int && m.delta is int && m.after == p.onHandQuantity && m.after == m.before + m.delta
+        && ((!exists(path) && owner() && m.kind == 'opening' && m.ticketId == '' && m.before == 0)
+          || (exists(path) && get(path).data.get('lastMove','') != mid && get(path).data.onHandQuantity == m.before
+            && ((staff() && m.ticketId == '' && ((m.kind == 'received' && m.delta > 0) || (m.kind == 'issued' && m.delta < 0)))
+              || (m.kind == 'repair' && m.ticketId.matches('[a-zA-Z0-9_-]{1,128}') && repairIssue(m)))));
+    }
+    match /stockMovements/{mid} {
+      allow read: if staff();
+      allow create: if (staff() || tech()) && request.resource.data.keys().hasOnly(
+        ['partId','name','sku','unitCost','before','after','delta','kind','ticketId','actor','createdAt'])
+        && request.resource.data.partId.matches('[a-zA-Z0-9_-]{1,128}') && validMove(mid,request.resource.data);
+      allow update, delete: if false;
     }
     function paidTicket(id) { return get(/databases/$(database)/documents/repairTickets/$(id)); }
     match /repairPayments/{id} {

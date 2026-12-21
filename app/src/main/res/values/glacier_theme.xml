@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.RepairFlow.Glacier"
+    <style name="Base.RepairFlow.Glacier"
         parent="Theme.Material3.DayNight.NoActionBar">
 
         <!-- Primary brand colors -->
@@ -73,14 +73,8 @@
             @bool/rf_light_system_bars
         </item>
 
-        <item name="android:windowLightNavigationBar">
-            @bool/rf_light_system_bars
-        </item>
-
         <!-- General appearance -->
         <item name="android:windowActionModeOverlay">true</item>
-
-        <item name="android:forceDarkAllowed">false</item>
         <!-- Official RepairFlow typography -->
         <item name="android:fontFamily">@font/jakarta_family</item>
         <item name="fontFamily">@font/jakarta_family</item>
@@ -100,4 +94,6 @@
 
     </style>
 
+    <style name="Theme.RepairFlow.Glacier" parent="Base.RepairFlow.Glacier">
+    </style>
 </resources>

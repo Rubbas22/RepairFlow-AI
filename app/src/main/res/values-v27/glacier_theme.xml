@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.RepairFlow.Glacier" parent="Base.RepairFlow.Glacier">
+        <item name="android:windowLightNavigationBar">@bool/rf_light_system_bars</item>
+    </style>
+</resources>

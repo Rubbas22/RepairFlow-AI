@@ -15,7 +15,7 @@ final class AccountSessions {
     private static String active;
     private static final String DEFAULT = "[DEFAULT]";
     private static SharedPreferences prefs(Context c) {return c.getSharedPreferences("rf_saved_sessions_v1",Context.MODE_PRIVATE);}
-    static FirebaseApp app(Context c,String key) {
+    static synchronized FirebaseApp app(Context c,String key) {
         if(DEFAULT.equals(key)) return FirebaseApp.getInstance();
         try {return FirebaseApp.getInstance(key);} catch(IllegalStateException e) {
             return FirebaseApp.initializeApp(c.getApplicationContext(),FirebaseApp.getInstance().getOptions(),key);
@@ -38,7 +38,11 @@ final class AccountSessions {
     }
     static FirebaseApp current(Context c){return active==null?null:app(c,active);}
     static void clearActive(){active=null;}
-    static Map<String,String> saved(Context c){Map<String,String> result=new LinkedHashMap<>();Set<String> k=keys(c);k.add(DEFAULT);for(String key:k){FirebaseUser u=FirebaseAuth.getInstance(app(c,key)).getCurrentUser();if(u!=null&&u.getEmail()!=null)result.put(key,u.getEmail());}return result;}
+    static Map<String,String> saved(Context c){Map<String,String> result=new LinkedHashMap<>();Set<String> k=keys(c);k.add(DEFAULT);for(String key:k){
+        if(key==null||(!DEFAULT.equals(key)&&!key.matches("rf_account_[0-9a-f]{64}")))continue;
+        try{FirebaseUser u=FirebaseAuth.getInstance(app(c,key)).getCurrentUser();if(u!=null&&u.getEmail()!=null)result.put(key,u.getEmail());}
+        catch(IllegalStateException | IllegalArgumentException ex){android.util.Log.w("RepairFlow","Saved session unavailable");}
+    }return result;}
     static void forget(Context c,FirebaseApp app){FirebaseAuth.getInstance(app).signOut();Set<String> k=keys(c);k.remove(app.getName());prefs(c).edit().putStringSet("accounts",k).apply();if(Objects.equals(active,app.getName()))active=null;}
     private AccountSessions(){}
 }

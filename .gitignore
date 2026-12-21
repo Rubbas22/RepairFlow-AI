@@ -59,3 +59,7 @@ Thumbs.db
 # Log files
 *.log
 /app/google-services.json
+
+# Local model backups and private pickup passes
+student-training/local-backups/
+**/RF1-*.png

@@ -65,7 +65,8 @@ public class WorkspaceActivity extends FlowActivity {
     private void openLogin(){openLogin(false);}
     private void openLogin(boolean chooser){Intent i=new Intent(this,LoginActivity.class);i.putExtra("chooseAccount",chooser);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();}
     private void signOut(){stopList();if(profileSubscription!=null){profileSubscription.remove();profileSubscription=null;}if(sessionApp!=null)AccountSessions.forget(this,sessionApp);openLogin();}
-    private void switchAccount(){if(busy){message("Finish the current save before switching accounts.");return;}stopList();if(profileSubscription!=null){profileSubscription.remove();profileSubscription=null;}AccountSessions.clearActive();openLogin(true);}
+    private boolean switching;
+    private void switchAccount(){if(switching||isFinishing())return;if(busy){message("Finish the current save before switching accounts.");return;}switching=true;stopList();if(profileSubscription!=null){profileSubscription.remove();profileSubscription=null;}AccountSessions.clearActive();openLogin(true);}
     private void stopList(){listVersion++;if(subscription!=null){subscription.remove();subscription=null;}}
     @Override protected void onDestroy(){stopList();if(profileSubscription!=null)profileSubscription.remove();super.onDestroy();}
     private boolean staff(){return "owner".equals(role)||"reception".equals(role);}
@@ -80,6 +81,7 @@ public class WorkspaceActivity extends FlowActivity {
         stopList(); nav.removeAllViews();content.removeAllViews();tabs.removeAllViews();role=null;
         subtitle.setText("Checking your account and permissions…");
         db.collection("users").document(uid).get(Source.SERVER).addOnCompleteListener(this,t->{
+            if(switching||isFinishing()||isDestroyed())return;
             if(!t.isSuccessful()){subtitle.setText("Could not verify account. Internet access is required.");button(content,"Retry",this::loadProfile);return;}
             DocumentSnapshot d=t.getResult();
             if(!d.exists()){
@@ -95,7 +97,7 @@ public class WorkspaceActivity extends FlowActivity {
             if(Boolean.FALSE.equals(d.getBoolean("active"))){role=null;subtitle.setText("Account disabled. Contact the owner.");return;}
             String initialRole=role;
             profileSubscription=db.collection("users").document(uid).addSnapshotListener((snap,e)->{
-                if(isFinishing()||isDestroyed())return;
+                if(switching||isFinishing()||isDestroyed())return;
                 if(snap!=null && snap.getMetadata().isFromCache())return;
                 if(e!=null || snap==null || !snap.exists() || !initialRole.equals(str(snap,"role")) || Boolean.FALSE.equals(snap.getBoolean("active"))){signOut();}
             });
@@ -265,6 +267,7 @@ public class WorkspaceActivity extends FlowActivity {
         label(panel,"Repair progress");String current=str(d,"status");String[] steps={"requested","received","under_inspection","awaiting_approval","approved","in_repair","quality_testing","ready_for_pickup","delivered"};int position=Arrays.asList(steps).indexOf(current);if(current.equals("awaiting_parts"))position=5;
         for(int i=0;i<steps.length;i++){String mark=i==position?"●  ":"○  ";TextView line=text(mark+pretty(steps[i])+(i==position?"  ·  Current":""),13,i==position?R.color.rf_v3_accent:R.color.rf_v3_muted,i==position);line.setPadding(dp(9),dp(7),0,dp(7));panel.addView(line);}if(current.equals("awaiting_parts")||position<0)panel.addView(text("Actual status: "+pretty(current),13,R.color.rf_v3_accent,true));panel.addView(text("Workflow guide; actual recorded changes appear below.",11,R.color.rf_v3_muted,false));
         label(panel,"Recorded status changes");LinearLayout history=new LinearLayout(this);history.setOrientation(LinearLayout.VERTICAL);panel.addView(history);history.addView(text("Loading verified history…",12,R.color.rf_v3_muted,false));d.getReference().collection("statusEvents").orderBy("at",Query.Direction.DESCENDING).limit(30).get(Source.SERVER).addOnSuccessListener(this,result->{history.removeAllViews();if(result.isEmpty())history.addView(text("No recorded transition history yet. Older tickets were not backfilled.",12,R.color.rf_v3_muted,false));for(DocumentSnapshot event:result.getDocuments()){Date at=event.getDate("at");TextView item=text(pretty(str(event,"from"))+" → "+pretty(str(event,"to"))+"\n"+(at==null?"Time unavailable":java.text.DateFormat.getDateTimeInstance().format(at)),12,R.color.rf_v3_ink,false);item.setPadding(0,dp(6),0,dp(6));history.addView(item);}}).addOnFailureListener(this,e->{history.removeAllViews();history.addView(text("Could not load history.",12,R.color.rf_v3_muted,false));});
+        if(owner())button(panel,"Parts cost & gross profit",()->jobCosts(d));
         label(panel,"Repair estimate");card(panel,money(num(d,"estimatePaisa")),"Approval: "+pretty(str(d,"approvalStatus"))+"\nExpected completion: "+pretty(str(d,"eta")),"ESTIMATE",null);
         label(panel,"Inspection notes");card(panel,"Inspection checklist",Long.bitCount(num(d,"inspectionChecks"))+" of 4 checks recorded","CHECKLIST",null);card(panel,"Reported condition",str(d,"physicalCondition").isEmpty()?"Not recorded":str(d,"physicalCondition"),"",null);card(panel,"Diagnosis",str(d,"diagnosis").isEmpty()?"Not recorded":str(d,"diagnosis"),"",null);
         button(panel,"View photo evidence",()->viewEvidence(d));
@@ -338,7 +341,7 @@ public class WorkspaceActivity extends FlowActivity {
                 if(customerCanDecide(d)){guideButton(panel,"Approve "+money(num(d,"estimatePaisa")),close,()->decideEstimate(d,true));guideButton(panel,"Decline estimate",close,()->decideEstimate(d,false));}
                 else if(staff())guideButton(panel,"Revise estimate",close,()->sendEstimate(d));break;
             case "approved":if(work)guideButton(panel,"Start repair",close,()->advance(d,"in_repair"));break;
-            case "in_repair":if(work){guideButton(panel,"Start quality testing",close,()->advance(d,"quality_testing"));guideButton(panel,"Waiting for parts",close,()->advance(d,"awaiting_parts"));}break;
+            case "in_repair":if(work){guideButton(panel,"Use spare part",close,()->choosePart(d));guideButton(panel,"Start quality testing",close,()->advance(d,"quality_testing"));guideButton(panel,"Waiting for parts",close,()->advance(d,"awaiting_parts"));}break;
             case "awaiting_parts":if(work)guideButton(panel,"Resume repair",close,()->advance(d,"in_repair"));break;
             case "quality_testing":if(work){guideButton(panel,"Quality passed · ready for pickup",close,()->advance(d,"ready_for_pickup"));guideButton(panel,"Return to repair",close,()->advance(d,"in_repair"));}break;
             case "ready_for_pickup":if(staff())guideButton(panel,"Scan customer pickup QR",close,()->scanPickup(d));else if("customer".equals(role))guideButton(panel,"Show private pickup QR",close,()->showPickupPass(d));break;
@@ -498,26 +501,144 @@ public class WorkspaceActivity extends FlowActivity {
     }
     private void inventory(){
         if(owner())button(nav,"+ Add part",()->partForm(null));
+        if(staff())button(nav,"Movement history",()->movementHistory(null));
         label(nav,owner()?"Manage catalog and stock":staff()?"Stock in / stock out":"View available spare parts");
-        listen(db.collection("inventoryParts"),docs->{long total=0,low=0;for(DocumentSnapshot d:docs){total+=num(d,"onHandQuantity");if(num(d,"onHandQuantity")<=num(d,"reorderThreshold"))low++;}metrics(content,new String[]{"SKUs","In stock","Low stock"},new long[]{docs.size(),total,low});label(content,"Spare-parts catalog");
+        listen(db.collection("inventoryParts"),docs->{long total=0,low=0;for(DocumentSnapshot d:docs){total+=num(d,"onHandQuantity");if(num(d,"onHandQuantity")<=num(d,"reorderThreshold"))low++;}metrics(content,new String[]{"SKUs","In stock","Low stock"},new long[]{docs.size(),total,low});if(low>0){
+                StringBuilder summary=new StringBuilder();
+                for(DocumentSnapshot p:docs)if(num(p,"onHandQuantity")<=num(p,"reorderThreshold"))
+                    summary.append(str(p,"name")).append(" · ").append(num(p,"onHandQuantity")).append(" left\n");
+                card(content,"Reorder alert",summary.toString().trim(),"LOW STOCK",null);
+            }
+            label(content,"Spare-parts catalog");
             if(docs.isEmpty())card(content,"No stock records",owner()?"Tap + Add part to create your first part.":"Ask the owner to add spare parts.","",null);
-            for(DocumentSnapshot d:docs)card(content,str(d,"name"),"SKU: "+str(d,"sku")+" • Stock: "+num(d,"onHandQuantity")+"\nPrice: "+money(num(d,"sellingPriceInPaisa")),num(d,"onHandQuantity")<=num(d,"reorderThreshold")?"LOW STOCK":"IN STOCK",staff()?()->stockActions(d):null);});
+            for(DocumentSnapshot d:docs)card(content,str(d,"name"),"SKU: "+str(d,"sku")+" • Stock: "+num(d,"onHandQuantity")+"\nPrice: "+money(num(d,"sellingPriceInPaisa"))+(owner()?(d.getLong("costPaisa")==null?"\nSet purchase cost before repair use":"\nCost: "+money(num(d,"costPaisa"))):""),num(d,"onHandQuantity")<=num(d,"reorderThreshold")?"LOW STOCK":"IN STOCK",staff()?()->stockActions(d):null);});
     }
-    private void stockActions(DocumentSnapshot d){
-        String[] actions=owner()?new String[]{"Stock in (receive parts)","Stock out (issue parts)","Edit part details","Delete part"}:new String[]{"Stock in (receive parts)","Stock out (issue parts)"};
-        options(str(d,"name"),actions,i->{if(i==0||i==1)adjustStock(d,i==0);else if(i==2&&owner())partForm(d);else if(i==3&&owner())confirm("Delete inventory part",()->{if(!busy)save(d.getReference().delete(),null);});});
-    }
-    private void adjustStock(DocumentSnapshot d,boolean incoming){
-        if(!staff()||busy)return;
-        form(incoming?"Stock in":"Stock out",new String[]{"Quantity"},new String[]{"1"},v->{
-            final long qty;try{qty=Long.parseLong(v[0]);if(qty<1||qty>1000000)throw new ArithmeticException();}catch(Exception e){message("Enter a positive whole quantity.");return false;}
-            if(busy)return false;
-            save(db.runTransaction(tx->{DocumentSnapshot fresh=tx.get(d.getReference());if(!fresh.exists())throw new FirebaseFirestoreException("Part no longer exists",FirebaseFirestoreException.Code.NOT_FOUND);
-                long next=num(fresh,"onHandQuantity")+(incoming?qty:-qty);
-                if(next<0||next>1000000)throw new FirebaseFirestoreException("Insufficient stock or stock limit exceeded",FirebaseFirestoreException.Code.FAILED_PRECONDITION);
-                tx.update(d.getReference(),"onHandQuantity",next);return null;}),null);return true;
+    private void stockActions(DocumentSnapshot part){
+        String[] actions=owner()?new String[]{"Stock in","Stock out (non-repair)","Movement history","Edit part details","Delete empty part"}:
+            new String[]{"Stock in","Stock out (non-repair)","Movement history"};
+        options(str(part,"name"),actions,i->{
+            if(i<2) changeStock(part,null,i==0);
+            else if(i==2) movementHistory(part);
+            else if(i==3&&owner()) partForm(part);
+            else if(i==4&&owner()){
+                if(num(part,"onHandQuantity")!=0){message("Only empty parts can be deleted.");return;}
+                confirm("Delete empty part",()->{if(!busy)save(part.getReference().delete(),null);});
+            }
         });
     }
-    private void partForm(DocumentSnapshot d){form("Inventory part",new String[]{"Name","SKU","Quantity","Low-stock threshold","Selling price (PKR)"},d==null?new String[]{"","","0","2","0"}:new String[]{str(d,"name"),str(d,"sku"),""+num(d,"onHandQuantity"),""+num(d,"reorderThreshold"),java.math.BigDecimal.valueOf(num(d,"sellingPriceInPaisa"),2).toPlainString()},v->{if(busy||!owner()||!required(v[0],v[1]))return false;try{long q=Long.parseLong(v[2]),min=Long.parseLong(v[3]),price=new java.math.BigDecimal(v[4]).movePointRight(2).longValueExact();if(q<0||min<0||price<0||q>1000000||min>1000000||price>1000000000L)throw new ArithmeticException();Map<String,Object> data=map("name",v[0],"sku",v[1],"onHandQuantity",q,"reorderThreshold",min,"sellingPriceInPaisa",price);save(d==null?db.collection("inventoryParts").document().set(data):d.getReference().update(data),null);return true;}catch(Exception e){message("Enter valid non-negative stock and price values.");return false;}});}
+    private void choosePart(DocumentSnapshot job){
+        db.collection("inventoryParts").get(Source.SERVER).addOnSuccessListener(this,s->{
+            List<DocumentSnapshot> parts=new ArrayList<>();
+            List<String> labels=new ArrayList<>();
+            for(DocumentSnapshot p:s.getDocuments()){
+                long q=num(p,"onHandQuantity");if(q<=0)continue;
+                parts.add(p);labels.add(str(p,"name")+" · "+str(p,"sku")+" · "+q+" available");
+            }
+            if(parts.isEmpty()){message("No stock available. Receive parts first.");return;}
+            options("Use on this repair",labels.toArray(new String[0]),i->changeStock(parts.get(i),job,false));
+        }).addOnFailureListener(this,e->message("Unable to load parts. Check connection and permissions."));
+    }
+    private Map<String,Object> movement(String partId,Map<String,Object> part,long before,long delta,String kind,String ticket){
+        return map("partId",partId,"name",part.get("name"),"sku",part.get("sku"),
+            "unitCost",part.getOrDefault("costPaisa",-1L),"before",before,"delta",delta,"after",before+delta,
+            "kind",kind,"ticketId",ticket,"actor",uid,"createdAt",FieldValue.serverTimestamp());
+    }
+    private FirebaseFirestoreException stockFailure(String reason){
+        return new FirebaseFirestoreException(reason,FirebaseFirestoreException.Code.FAILED_PRECONDITION);
+    }
+    private void changeStock(DocumentSnapshot part,DocumentSnapshot job,boolean incoming){
+        if(busy||(job==null&&!staff()))return;
+        String kind=job!=null?"repair":incoming?"received":"issued";
+        form(pretty(kind)+" · "+str(part,"name"),new String[]{"Quantity · available "+num(part,"onHandQuantity")},new String[]{"1"},v->{
+            if(busy)return false;
+            final long delta;
+            try{delta=StockMath.quantity(v[0],false)*(incoming?1:-1);}
+            catch(Exception e){message("Enter a whole quantity from 1 to 1,000,000.");return false;}
+            DocumentReference log=db.collection("stockMovements").document();
+            save(db.runTransaction(tx->{
+                DocumentSnapshot fresh=tx.get(part.getReference());
+                if(!fresh.exists()||!str(fresh,"sku").equals(str(part,"sku")))throw stockFailure("Part changed. Select it again.");
+                if(job!=null){
+                    DocumentSnapshot current=tx.get(job.getReference());
+                    if(!current.exists()||!canWork(current)||!StockMath.eligible(str(current,"status"),str(current,"approvalStatus")))
+                        throw stockFailure("Refresh the repair. Only approved jobs in repair can use parts.");
+                    if(fresh.getLong("costPaisa")==null)throw stockFailure("Ask the owner to set purchase cost in Edit part details.");
+                }
+                long before=num(fresh,"onHandQuantity"),after;
+                try{after=StockMath.balance(before,delta);}
+                catch(IllegalArgumentException e){throw stockFailure("Insufficient stock or stock limit exceeded.");}
+                tx.update(fresh.getReference(),"onHandQuantity",after,"lastMove",log.getId());
+                tx.set(log,movement(fresh.getId(),fresh.getData(),before,delta,kind,job==null?"":job.getId()));
+                return null;
+            }),null);return true;
+        });
+    }
+    private void movementHistory(DocumentSnapshot p){
+        Query q=db.collection("stockMovements");
+        if(p!=null)q=q.whereEqualTo("partId",p.getId());
+        else q=q.orderBy("createdAt",Query.Direction.DESCENDING).limit(100);
+        q.get(Source.SERVER).addOnSuccessListener(this,s->{
+            List<DocumentSnapshot> rows=new ArrayList<>(s.getDocuments());
+            rows.sort((a,b)->b.getTimestamp("createdAt").compareTo(a.getTimestamp("createdAt")));
+            List<String> lines=new ArrayList<>();
+            for(DocumentSnapshot m:rows){
+                long delta=num(m,"delta");
+                lines.add(str(m,"name")+" · "+str(m,"sku")+" · "+pretty(str(m,"kind"))+" "+(delta>0?"+":"")+delta+
+                    "\n"+num(m,"before")+" → "+num(m,"after")+" · "+java.text.DateFormat.getDateTimeInstance().format(m.getDate("createdAt"))+
+                    (str(m,"ticketId").isEmpty()?"":"\nTicket "+str(m,"ticketId"))+"\nBy "+str(m,"actor"));
+            }
+            if(lines.isEmpty()){message("No movements recorded since the inventory update.");return;}
+            androidx.recyclerview.widget.RecyclerView list=new androidx.recyclerview.widget.RecyclerView(this);
+            list.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(this));
+            list.setAdapter(new MovementAdapter(lines));
+            list.addItemDecoration(new androidx.recyclerview.widget.DividerItemDecoration(this,android.widget.LinearLayout.VERTICAL));
+            new AlertDialog.Builder(this).setTitle(p==null?"Latest 100 movements":"Part history").setView(list).setNegativeButton("Close",null).show();
+        }).addOnFailureListener(this,e->message("Cannot load stock history. Check Firestore rules."));
+    }
+    private void jobCosts(DocumentSnapshot job){
+        db.collection("stockMovements").whereEqualTo("ticketId",job.getId()).get(Source.SERVER).addOnSuccessListener(this,s->{
+            StringBuilder lines=new StringBuilder();long total=0;
+            try{
+                for(DocumentSnapshot m:s.getDocuments()){
+                    long delta=num(m,"delta"),unit=num(m,"unitCost");
+                    total=StockMath.cost(total,delta,unit);
+                    lines.append(str(m,"name")).append(" × ").append(-delta).append(" · ").append(money(-delta*unit)).append("\n");
+                }
+            }catch(RuntimeException ex){message("Cost unavailable. Check movement data.");return;}
+            if(s.isEmpty())lines.append("No parts logged since this update.\n");
+            final long cost=total;
+            lines.append("\nRecorded parts cost · ").append(money(cost));
+            if("approved".equals(str(job,"approvalStatus")))lines.append("\nEstimated margin · ").append(money(num(job,"estimatePaisa")-cost));
+            db.collection("repairPayments").document(job.getId()).get(Source.SERVER).addOnSuccessListener(this,p->{
+                if(p.exists())lines.append("\nPayment received · ").append(money(num(p,"amountPaisa"))).append("\nGross profit on recorded parts · ").append(money(num(p,"amountPaisa")-cost));
+                else lines.append("\nNo payment recorded.");
+                lines.append("\n\nExcludes labour, overhead and unlogged parts. The approved bill stays unchanged.");
+                new AlertDialog.Builder(this).setTitle("Repair costs").setMessage(lines.toString()).setPositiveButton("Close",null).show();
+            }).addOnFailureListener(this,e->message("Payment could not be verified."));
+        }).addOnFailureListener(this,e->message("Could not load repair costs."));
+    }
+    private String decimal(long n){return java.math.BigDecimal.valueOf(n,2).toPlainString();}
+    private void partForm(DocumentSnapshot p){
+        boolean add=p==null;
+        String[] labels=add?new String[]{"Name","SKU","Low-stock threshold","Selling price (PKR)","Purchase cost per unit (PKR)","Opening quantity"}:
+            new String[]{"Name","SKU","Low-stock threshold","Selling price (PKR)","Purchase cost per unit (PKR)"};
+        String[] defaults=add?new String[]{"","","2","0","","0"}:new String[]{str(p,"name"),str(p,"sku"),""+num(p,"reorderThreshold"),
+            decimal(num(p,"sellingPriceInPaisa")),p.getLong("costPaisa")==null?"":decimal(num(p,"costPaisa"))};
+        form("Inventory part",labels,defaults,v->{
+            if(busy||!owner()||!required(v[0],v[1]))return false;
+            try{
+                Map<String,Object> data=map("name",v[0],"sku",v[1],"reorderThreshold",StockMath.quantity(v[2],true),
+                    "sellingPriceInPaisa",StockMath.price(v[3]),"costPaisa",StockMath.price(v[4]));
+                if(!add){save(p.getReference().update(data),null);return true;}
+                long opening=StockMath.quantity(v[5],true);
+                DocumentReference ref=db.collection("inventoryParts").document();
+                DocumentReference log=db.collection("stockMovements").document();
+                data.put("onHandQuantity",opening);data.put("lastMove",log.getId());
+                WriteBatch batch=db.batch();
+                batch.set(ref,data);batch.set(log,movement(ref.getId(),data,0,opening,"opening",""));
+                save(batch.commit(),null);return true;
+            }catch(IllegalArgumentException|ArithmeticException e){message("Use whole quantities and PKR amounts with up to two decimal places.");return false;}
+        });
+    }
     private void staffPage(){listen(db.collection("users"),docs->{for(DocumentSnapshot d:docs){if(str(d,"role").equals("customer"))continue;card(content,str(d,"name"),str(d,"email"),pretty(str(d,"role")),null);}});}
 }
