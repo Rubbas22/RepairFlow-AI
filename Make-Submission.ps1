@@ -1,5 +1,9 @@
 param([string]$Report = (Join-Path $env:USERPROFILE 'Downloads\RepairFlow_AI_Report_Rubbas_Amjad.pdf'))
 $ErrorActionPreference = 'Stop'
+$updatedReport = Join-Path $env:USERPROFILE 'Downloads\RepairFlow_AI_Report_Rubbas_Amjad_Final.pdf'
+if (-not $PSBoundParameters.ContainsKey('Report') -and (Test-Path -LiteralPath $updatedReport -PathType Leaf)) {
+    $Report = $updatedReport
+}
 Set-Location -LiteralPath $PSScriptRoot
 if (!(Test-Path -LiteralPath $Report -PathType Leaf)) {
     throw 'Download RepairFlow_AI_Report_Rubbas_Amjad.pdf to Downloads or provide -Report with its path.'
@@ -23,5 +27,5 @@ Copy-Item -LiteralPath 'app\build\outputs\apk\debug\app-debug.apk' -Destination 
 Copy-Item -LiteralPath $Report -Destination "$out\RepairFlow_AI_Report_Rubbas_Amjad.pdf"
 Copy-Item -LiteralPath 'app\build\reports\lint-results-debug.html' -Destination $out
 @("Source commit $sha","Debug APK. Source requires a local app/google-services.json.","Gradle debug build, unit test task, lint and static APK alignment check completed.","Verify the installed app and production Firebase configuration separately.") | Set-Content -Encoding UTF8 "$out\BUILD.txt"
-Compress-Archive -Path "$out\*" -DestinationPath "$out.zip"
-Write-Host "Submission ZIP: $out.zip"
+& py -3.12 "$PSScriptRoot\checks\package_submission.py" "$out"
+if ($LASTEXITCODE -ne 0) { throw "Packaging failed. Keep this folder for retry: $out" }
