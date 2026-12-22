@@ -73,11 +73,42 @@ final class ConversationReplies {
             case "آج کے لیے اتنا ہی":
             case "آج کے لئے اتنا ہی":
             case "आज के लिए इतना ही":
+                return "Bye!";
             case "bye":
+            case "ok bye":
+            case "okay bye":
+            case "okbye":
+            case "bye bye":
+            case "goodbye":
+            case "good bye":
+            case "اوکے بائے":
+            case "اوکے بای":
+            case "ओके बाय":
             case "بائے":
             case "بای":
             case "बाय":
-                return "Bye!";
+                return "Goodbye! Tum jab chaho mujh se help le sakte ho. Main hamesha tumhari madad ke liye yahan hoon.";
+            case "allah hafiz":
+            case "allahhafiz":
+            case "allah hafiz ji":
+            case "allah haafiz":
+            case "allah hafiz bye":
+            case "allah hafiz dost":
+            case "allah hafiz g":
+            case "allah hafez":
+            case "allahafiz":
+            case "alahafiz":
+            case "alhafiz":
+            case "al hafiz":
+            case "ok allah hafiz":
+            case "okay allah hafiz":
+            case "اللہ حافظ":
+            case "اللہحافظ":
+            case "الحافظ":
+            case "अल्लाह हाफिज":
+            case "अल्लाह हाफ़िज़":
+            case "अल्हाफिज":
+                return "Allah Hafiz! Tum kabhi bhi mujh se help le sakte ho.";
             default:
                 return null;
         }
