@@ -66,6 +66,11 @@ public final class RepairAssistantActivity extends FlowActivity {
         String question=raw.trim();if(!alive()||!ready||busy)return;if(question.isEmpty()){input.setError("Enter a question");return;}
         if(question.length()>500){input.setError("Maximum 500 characters");return;}
         busy=true;setControls();input.setText("");bubble("You",question,true);state.setText("Classifying locally…");
+        String fixedReply = ConversationReplies.forMessage(question);
+        if (fixedReply != null) {
+            reply(fixedReply);
+            return;
+        }
         worker.execute(()->{try{RepairIntentModel.Prediction p=model.predict(question);runOnUiThread(()->{if(alive())handle(p);});}catch(Exception|LinkageError e){runOnUiThread(()->{if(alive())reply("Model inference failed. Please reopen the assistant.");});}});
     }
     private void reply(String text){if(!alive())return;bubble("RepairFlow Assistant",text,false);busy=false;state.setText("On-device AI • Live records when online");setControls();}

@@ -1,0 +1,6 @@
+text,intent,source,language,group,split
+Hi,greeting,student,English,greeting_hi,train
+Assalam Alaikum,greeting,student,Roman Urdu,greeting_salam,train
+Kaise ho?,greeting,student,Roman Urdu,greeting_wellbeing,train
+Aaj ke liye itna hi,goodbye,student,Roman Urdu,goodbye_end_today,train
+Bye,goodbye,student,English,goodbye_bye,train
