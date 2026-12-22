@@ -65,6 +65,26 @@ final class ConversationReplies {
             case "کیسے ہو":
             case "कैसे हो":
                 return "Theek. Tum batao?";
+            case "ok":
+            case "okay":
+            case "اوکے":
+            case "او کے":
+            case "ओके":
+                return "Yes!";
+            case "theek hai":
+            case "theek ha":
+            case "theek hy":
+            case "theek he":
+            case "theek h":
+            case "thik hai":
+            case "thik ha":
+            case "thk hai":
+            case "thk ha":
+            case "thk hy":
+            case "thk h":
+            case "ٹھیک ہے":
+            case "ठीक है":
+                return "Theek ho gaya. Aur koi kaam?";
             case "aaj ke liye itna hi":
             case "aj ke liye itna hi":
             case "aj k liye itna hi":
