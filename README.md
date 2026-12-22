@@ -1,143 +1,76 @@
-# RepairFlow AI V3
+# RepairFlow AI
 
-### Intelligent Repair Shop Management and AI Service Assistant
+**Android repair shop management and personalized service assistant**
 
-![Java](https://img.shields.io/badge/Language-Java-orange)
-![Android](https://img.shields.io/badge/Platform-Android-green)
-![Firebase](https://img.shields.io/badge/Backend-Firebase-yellow)
-![TensorFlow](https://img.shields.io/badge/AI-TensorFlow-orange)
-![Status](https://img.shields.io/badge/Status-In%20Development-blue)
+A customer can register a device, request a repair, review a quote and check whether the device is ready. Reception and technicians work from the same ticket. The owner can follow inventory movements and recorded parts costs.
 
-## Overview
+**Rubbas Amjad · 242201096 · BS Computer Science, semester 5**  
+Mobile Application Development Lab · Sir Uzair · KICSIT
 
-RepairFlow AI is an intelligent native Android application
-designed to digitize and automate repair shop operations.
+## Completed implementation milestones
 
-The application aims to connect customers, technicians,
-reception staff and business owners through a unified
-repair management platform.
+- [x] **01 · Project foundation** — Android Studio, Java 11, native XML, SDK 26–37 and Git version control.
+- [x] **02 · Interface** — Glacier Titanium styling, splash, login, forms, dialogs and navigation.
+- [x] **03 · Authentication** — Firebase email registration, sign-in, password reset and saved-account switching.
+- [x] **04 · Data access** — Firestore data model and [role-based rules](firestore.rules).
+- [x] **05 · Intake** — customer profiles, device registration, repair requests and technician assignment.
+- [x] **06 · Workshop** — inspection checklist, photo evidence, diagnosis, status history, estimates and customer decisions.
+- [x] **07 · Inventory** — part records, stock adjustments, repair issues, low-stock indicators and RecyclerView movement history.
+- [x] **08 · Handover** — private pickup code, QR scanning, [optional laptop viewer](PickupDesk/README.txt), payments, PDF receipts and warranty claims.
+- [x] **09 · Training data** — grouped English and Roman Urdu practice examples with source labels.
+- [x] **10 · Model training** — 20-intent classifier trained from scratch, validation, testing, confusion matrix and TFLite export.
+- [x] **11 · Android integration** — local classification, confidence rejection and authorized ticket lookups.
+- [x] **12 · Conversation support** — separate Java replies for greetings, app introductions and farewells.
+- [x] **13 · Verification tools** — stock checks, conversation tests, an Android model smoke test and an APK alignment checker.
+- [x] **14 · Documentation and packaging** — reproducible training instructions, build checks and a Windows submission script.
 
-## Project Objectives
+## Four account roles
 
-- Digitize repair shop operations.
-- Improve customer experience.
-- Enable real-time repair tracking.
-- Simplify spare-parts inventory management.
-- Automate repair documentation.
-- Provide personalized AI assistance.
+| Role | Main actions |
+| --- | --- |
+| Customer | Register a device, submit a request, review a quote, track repairs and show a private pickup pass. |
+| Reception | Confirm intake, assign a technician, send a quote, verify pickup and record payment. |
+| Technician | Inspect assigned devices, record diagnosis, issue parts on approved repairs and complete quality testing. |
+| Owner | Manage the parts catalogue, review shop activity and inspect payment less recorded parts cost. |
 
-## Planned User Roles
+A declined quote returns the ticket to inspection. Staff can revise it. An approved repair can move through repair and quality testing to pickup. Delivery requires a matching pass. A delivered ticket offers receipt and warranty actions. The recorded parts margin excludes labour and overhead.
 
-| Role | Responsibilities |
-|---|---|
-| Owner / Admin | Business management and analytics |
-| Reception | Customer registration and device intake |
-| Technician | Inspection, diagnosis and repair processing |
-| Customer | Repair tracking, approvals and AI assistance |
+## How the assistant works
 
-## Planned Features
+[Training notebook and data](ai-training/v3-practice/) · [Evaluation scores](ai-training/v3-practice/reports/results.json) · [Confusion matrix](ai-training/v3-practice/reports/confusion.png) · [Android model](app/src/main/assets/repairflow_ai/)
 
-- Secure authentication
-- Role-based navigation
-- Customer and device management
-- Digital repair tickets
-- Technician assignment
-- Before-and-after photo evidence
-- Repair estimate approval
-- Real-time repair tracking
-- Smart spare-parts inventory
-- QR-based pickup verification
-- PDF invoices and receipts
-- Warranty management
-- Smart notifications
-- Business analytics
-- Personalized AI chatbot
-- Offline AI inference
-- Modern native Android interface
-- 16 KB memory-page compatibility
+The V3 training run used 10,000 AI-assisted practice messages plus 236 short training phrases. It trained a linear SGD classifier from scratch. The included practice data does not establish compliance with a fully student-authored dataset requirement. The notebook has a separate student mode. The app uses no hosted generative model.
 
-## Technology Stack
+| Recorded practice result | Value |
+| --- | ---: |
+| Overall accuracy | 1,111 / 1,520 · 73.09% |
+| Accepted answers | 945 / 1,520 · 62.17% |
+| Correct among accepted | 833 / 945 · 88.15% |
+| Macro F1 | 0.7415 |
 
-| Component | Technology |
-|---|---|
-| IDE | Android Studio |
-| Programming Language | Java |
-| User Interface | XML and Material Design |
-| Authentication | Firebase Authentication |
-| Database | Cloud Firestore |
-| AI Training | Python and TensorFlow/Keras |
-| Mobile AI | TensorFlow Lite / LiteRT |
-| Build System | Gradle |
-| Version Control | Git and GitHub |
+The same benchmark was inspected during development. Real-world results may differ. A score estimates the question category. Firestore supplies live status under the signed-in role. The assistant cannot approve a quote or mark a repair delivered.
 
-## Personalized AI Assistant
+## Build and verify on Windows
 
-The RepairFlow AI Assistant will use a custom NLP
-intent classification neural network trained entirely
-from scratch on an original repair-related dataset.
+1. Open the repository root in Android Studio. Install Android SDK 37 and use the Android Studio JBR. The Java language target is 11.
+2. Register `com.rubbas.repairflow` in your Firebase project. Place the matching Android configuration at `app/google-services.json` locally. Enable email/password authentication and create Cloud Firestore.
+3. Review the [rules](firestore.rules) and publish them to the intended Firebase project. Git commits do not deploy Firebase rules. New accounts start as customers. An authorized administrator assigns `owner`, `reception` or `technician` to the matching `users/{uid}.role` for test staff.
+4. Install Python 3.12 for the static native-library checks. From the project root run the following in PowerShell.
 
-The planned AI pipeline includes:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Verify-Windows.ps1
+```
 
-1. Original dataset creation
-2. Text preprocessing
-3. Neural network development
-4. Model training from random initialization
-5. Model evaluation
-6. TensorFlow Lite conversion
-7. Native Java inference
-8. Personalized Firebase-backed responses
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. For an emulator or a USB-connected test device use `.\gradlew.bat connectedDebugAndroidTest`. The static 16 KB alignment check does not replace a launch on a 16 KB device.
 
-No pretrained language models, Gemini APIs, or
-OpenAI APIs will be used as the chatbot engine.
+## Demonstration and submission
 
-## Development Roadmap
+Use fictional test records. Ask “Meri repair ka status kia ha?” and compare the result with the customer dashboard. Try a second customer, check that the first ticket is absent, and confirm that a wrong pickup code cannot complete delivery. Keep saved sessions on trusted devices only. Do not publish customer records, pickup passes, credentials or signing keys.
 
-- [x] Phase 0 - GitHub and environment setup
-- [x] Phase 1 - Project foundation
-- [ ] Phase 2 - Branding and UI foundation
-- [ ] Phase 3 - Authentication and role navigation
-- [ ] Phase 4 - Firebase database and security
-- [ ] Phase 5 - Core repair management
-- [ ] Phase 6 - Advanced repair workflows
-- [ ] Phase 7 - Advanced business features
-- [ ] Phase 8 - Custom AI dataset
-- [ ] Phase 9 - AI model training
-- [ ] Phase 10 - Android AI integration
-- [ ] Phase 11 - Advanced Android components
-- [ ] Phase 12 - Testing and optimization
-- [ ] Phase 13 - Final submission
+With the report saved in Downloads, run the following command to verify the build and assemble a local ZIP with the report, debug APK, tracked project source, training evidence and lint report.
 
-## Security and Privacy
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Make-Submission.ps1
+```
 
-The project will implement role-based authorization,
-Firestore Security Rules, input validation and
-customer-specific data access.
-
-Private credentials, signing keys and real customer
-records will not be committed to this repository.
-
-## Academic Information
-
-- Student: Rubbas Amjad
-- Roll Number: 242201096
-- Program: BS Computer Science
-- Semester: 5th Semester
-- Subject: Mobile Application Development Lab
-- Instructor: Sir Uzair
-- Final Project Evaluation: 50 Marks
-
-## Development Status
-
-This project is currently under active development.
-Features will be implemented, tested and committed
-progressively.
-
-## Developer
-
-**Rubbas Amjad**
-
-GitHub: [Rubbas22](https://github.com/Rubbas22)
-
----
-
-**RepairFlow AI — Smarter Repairs. Better Service.**
+The source export excludes the local Firebase configuration. The ZIP is intended for private academic submission. The latest build, live Firebase permissions and device behaviour must be checked in the configured environment.

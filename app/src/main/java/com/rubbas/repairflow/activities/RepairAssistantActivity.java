@@ -43,7 +43,7 @@ public final class RepairAssistantActivity extends FlowActivity {
         findViewById(R.id.ai_back).setOnClickListener(v->finish());
         send.setOnClickListener(v->submit(input.getText().toString()));
         input.setOnEditorActionListener((v,action,event)->{if(action==EditorInfo.IME_ACTION_SEND){submit(input.getText().toString());return true;}return false;});
-        findViewById(R.id.ai_prompt_status).setOnClickListener(v->submit("Are there any changes to my repair job"));
+        findViewById(R.id.ai_prompt_status).setOnClickListener(v->submit("What is my repair status?"));
         findViewById(R.id.ai_prompt_cost).setOnClickListener(v->submit("Show me the proposed cost"));
         findViewById(R.id.ai_prompt_pickup).setOnClickListener(v->submit("Tell me if my device is ready to collect"));
         setControls();bubble("RepairFlow Assistant","Hello! Ask me about repair status, estimates, collection or common device problems. My small trained model understands English and some Roman Urdu. Live repair information requires internet access.",false);
@@ -86,11 +86,11 @@ public final class RepairAssistantActivity extends FlowActivity {
             case "charging_problem":reply("Check a known-good compatible charger and cable if the device is undamaged. Do not insert metal objects into the charging port. Contact the repair desk if the problem continues.");break;
             case "overheating_problem":reply("Stop heavy use, disconnect charging if safe and let the device cool naturally. Do not use a damaged or swollen battery. Arrange professional inspection.");break;
             case "software_problem":reply("Back up important data, restart the device if safe and note the exact error. A technician can assess software faults before any reset or reinstall.");break;
-            case "repair_request":reply("Contact reception to register your device and create a repair ticket. Existing tickets are available from your dashboard.");break;
+            case "repair_request":reply("On the customer dashboard, open Devices and choose Register my device. Then open Repairs, select Request a repair and describe the problem. Reception can also register a ticket.");break;
             case "service_information":reply("RepairFlow manages device inspection, diagnosis, estimates and repair tracking. Contact the shop to confirm whether a particular device or service is supported.");break;
             case "business_hours":reply("Shop opening hours are not configured in this release. Please confirm collection hours with reception.");break;
             case "required_information":reply("Provide your device brand, model, reported problem and relevant history. Never send your account password or device PIN in this chat.");break;
-            case "warranty_inquiry":reply("Warranty records are not configured in this release. Ask reception for the written warranty terms for your specific repair.");break;
+            case "warranty_inquiry":reply("Open a delivered ticket and select Warranty details to see the end date. The app allows a customer to file a Warranty claim within 30 days of delivery. Reception can confirm coverage.");break;
             case "estimate_approval_help":case "repair_status":case "repair_estimate":case "repair_duration":case "pickup_status":case "repair_history":loadRecords(p.intent);break;
             default:reply("I can only assist with the repair topics supported by my model.");
         }
@@ -100,13 +100,13 @@ public final class RepairAssistantActivity extends FlowActivity {
     private static String money(DocumentSnapshot d){Long p=d.getLong("estimatePaisa");return p==null?"Not recorded":String.format(Locale.US,"PKR %,.2f",p/100.0);}
     private void loadRecords(String intent){
         state.setText("Checking authorized live records…");
-        db.collection("users").document(uid).get(Source.SERVER).addOnCompleteListener(this,t->{
+        db.collection("users").document(uid).get(Source.SERVER).addOnCompleteListener(t->{
             if(!alive())return;if(!t.isSuccessful()||t.getResult()==null||!t.getResult().exists()){reply("I cannot verify your account online right now. No private repair information was retrieved.");return;}
             DocumentSnapshot profile=t.getResult();String role=str(profile,"role");String name=str(profile,"name");
             if(Boolean.FALSE.equals(profile.getBoolean("active"))){reply("This account is disabled. Contact the owner.");return;}
             CollectionReference tickets=db.collection("repairTickets");Query query;
             switch(role){case "owner":case "reception":query=tickets;break;case "technician":query=tickets.whereEqualTo("assignedTechnicianId",uid);break;case "customer":query=tickets.whereEqualTo("customerUid",uid);break;default:reply("Your account role could not be verified.");return;}
-            query.get(Source.SERVER).addOnCompleteListener(this,q->{
+            query.get(Source.SERVER).addOnCompleteListener(q->{
                 if(!alive())return;if(!q.isSuccessful()||q.getResult()==null){reply("Live repair records are unavailable. Check internet access and account permissions. I will not guess your repair information.");return;}
                 List<DocumentSnapshot> records=new ArrayList<>(q.getResult().getDocuments());
                 records.sort((a,b)->{Date x=a.getDate("updatedAt"),y=b.getDate("updatedAt");return Long.compare(y==null?0:y.getTime(),x==null?0:x.getTime());});
@@ -127,7 +127,7 @@ public final class RepairAssistantActivity extends FlowActivity {
                     }
                 }
                 if(records.size()>count)out.append("\n\nShowing ").append(count).append(" of ").append(records.size()).append(" matching records. Open the dashboard for all records.");
-                if(intent.equals("estimate_approval_help"))out.append("\n\nUse the repair ticket's approval action in the customer dashboard. This assistant cannot approve or change records.");
+                if(intent.equals("estimate_approval_help"))out.append("\n\nFor a pending quote, open the ticket and select Approve estimate or Decline estimate. If you already declined, ask reception for a revised quote. I cannot change a ticket.");
                 reply(out.toString());
             });
         });
