@@ -1,0 +1,135 @@
+{
+  "battery_problem": {
+    "precision": 0.9672131147540983,
+    "recall": 0.7763157894736842,
+    "f1-score": 0.8613138686131386,
+    "support": 76.0
+  },
+  "business_hours": {
+    "precision": 0.9117647058823529,
+    "recall": 0.8157894736842105,
+    "f1-score": 0.8611111111111112,
+    "support": 76.0
+  },
+  "charging_problem": {
+    "precision": 0.7169811320754716,
+    "recall": 1.0,
+    "f1-score": 0.8351648351648352,
+    "support": 76.0
+  },
+  "estimate_approval_help": {
+    "precision": 0.7017543859649122,
+    "recall": 0.5263157894736842,
+    "f1-score": 0.6015037593984962,
+    "support": 76.0
+  },
+  "goodbye": {
+    "precision": 0.7945205479452054,
+    "recall": 0.7631578947368421,
+    "f1-score": 0.7785234899328859,
+    "support": 76.0
+  },
+  "greeting": {
+    "precision": 0.9344262295081968,
+    "recall": 0.75,
+    "f1-score": 0.8321167883211679,
+    "support": 76.0
+  },
+  "out_of_scope": {
+    "precision": 1.0,
+    "recall": 0.6973684210526315,
+    "f1-score": 0.8217054263565892,
+    "support": 76.0
+  },
+  "overheating_problem": {
+    "precision": 1.0,
+    "recall": 0.618421052631579,
+    "f1-score": 0.7642276422764228,
+    "support": 76.0
+  },
+  "pickup_status": {
+    "precision": 0.9830508474576272,
+    "recall": 0.7631578947368421,
+    "f1-score": 0.8592592592592593,
+    "support": 76.0
+  },
+  "repair_duration": {
+    "precision": 0.36607142857142855,
+    "recall": 0.5394736842105263,
+    "f1-score": 0.43617021276595747,
+    "support": 76.0
+  },
+  "repair_estimate": {
+    "precision": 0.19696969696969696,
+    "recall": 0.34210526315789475,
+    "f1-score": 0.25,
+    "support": 76.0
+  },
+  "repair_history": {
+    "precision": 0.3484848484848485,
+    "recall": 0.3026315789473684,
+    "f1-score": 0.323943661971831,
+    "support": 76.0
+  },
+  "repair_request": {
+    "precision": 0.6730769230769231,
+    "recall": 0.9210526315789473,
+    "f1-score": 0.7777777777777778,
+    "support": 76.0
+  },
+  "repair_status": {
+    "precision": 1.0,
+    "recall": 0.5263157894736842,
+    "f1-score": 0.6896551724137931,
+    "support": 76.0
+  },
+  "required_information": {
+    "precision": 0.5131578947368421,
+    "recall": 0.5131578947368421,
+    "f1-score": 0.5131578947368421,
+    "support": 76.0
+  },
+  "screen_problem": {
+    "precision": 0.9615384615384616,
+    "recall": 0.9868421052631579,
+    "f1-score": 0.974025974025974,
+    "support": 76.0
+  },
+  "service_information": {
+    "precision": 0.7126436781609196,
+    "recall": 0.8157894736842105,
+    "f1-score": 0.7607361963190185,
+    "support": 76.0
+  },
+  "software_problem": {
+    "precision": 0.9866666666666667,
+    "recall": 0.9736842105263158,
+    "f1-score": 0.9801324503311258,
+    "support": 76.0
+  },
+  "thank_you": {
+    "precision": 0.8426966292134831,
+    "recall": 0.9868421052631579,
+    "f1-score": 0.9090909090909091,
+    "support": 76.0
+  },
+  "warranty_inquiry": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 76.0
+  },
+  "accuracy": 0.7309210526315789,
+  "macro avg": {
+    "precision": 0.7805508595503567,
+    "recall": 0.7309210526315788,
+    "f1-score": 0.7414808214933568,
+    "support": 1520.0
+  },
+  "weighted avg": {
+    "precision": 0.7805508595503566,
+    "recall": 0.7309210526315789,
+    "f1-score": 0.7414808214933568,
+    "support": 1520.0
+  }
+}

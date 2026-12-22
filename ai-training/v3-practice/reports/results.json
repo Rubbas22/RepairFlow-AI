@@ -1,0 +1,60 @@
+{
+  "source": "AI-assisted practice only",
+  "train_rows": 7236,
+  "sha256": "876234b0f5183e6e55fa12700651d12794f8b617c995dae92b5589ba5e68b160",
+  "candidates": [
+    {
+      "boost": 8,
+      "mode": "mixed",
+      "word": 3,
+      "bigram": 0,
+      "alpha": 0.01,
+      "val_macro_f1": 0.7272933181705253
+    },
+    {
+      "boost": 8,
+      "mode": "char",
+      "word": 0,
+      "bigram": 0,
+      "alpha": 0.01,
+      "val_macro_f1": 0.731863526941283
+    },
+    {
+      "boost": 4,
+      "mode": "mixed",
+      "word": 4,
+      "bigram": 0,
+      "alpha": 0.003,
+      "val_macro_f1": 0.7637498897946867
+    },
+    {
+      "boost": 12,
+      "mode": "mixed",
+      "word": 2,
+      "bigram": 0,
+      "alpha": 0.05,
+      "val_macro_f1": 0.7086620354293028
+    }
+  ],
+  "selected": {
+    "boost": 4,
+    "mode": "mixed",
+    "word": 4,
+    "bigram": 0,
+    "alpha": 0.003,
+    "val_macro_f1": 0.7637498897946867
+  },
+  "temperature": 0.5,
+  "threshold": 0.85,
+  "margin": 0.05,
+  "train_accuracy": 0.9986180210060807,
+  "validation_accuracy": 0.7972972972972973,
+  "test_accuracy": 0.7309210526315789,
+  "macro_f1": 0.7414808214933568,
+  "accepted": 945,
+  "correct_accepted": 833,
+  "coverage": 0.6217105263157895,
+  "accepted_accuracy": 0.8814814814814815,
+  "repair_status_correct": 40,
+  "total": 1520
+}
