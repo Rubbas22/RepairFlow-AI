@@ -10,6 +10,30 @@ final class ConversationReplies {
         String key = message.toLowerCase(Locale.ROOT)
                 .replaceAll("[\\p{P}\\s]+", " ").trim();
         switch (key) {
+            case "tumhara kaam kya hai":
+            case "tumhara kam kia ha":
+            case "tumhara kaam kia hai":
+            case "tm kis liye ho":
+            case "tum kya karte ho":
+            case "tum kia krty ho":
+            case "tum kaun ho":
+            case "tum kon ho":
+            case "aap kaun hain":
+            case "aap kya kar sakte hain":
+            case "tum meri madad kaise kar sakte ho":
+            case "tum meri help kaise kar sakte ho":
+            case "main tum se kya pooch sakta hoon":
+            case "तुम्हारा काम क्या है":
+            case "तुम कौन हो":
+            case "تمہارا کام کیا ہے":
+            case "تم کون ہو":
+                return "Main RepairFlow ka AI assistant hoon. Main tumhein bata sakta hoon ke tumhari repair kahan tak pohanchi hai, kitne kharchay ka andaza hai aur device pickup ke liye tayyar hai ya nahi. Live status ke liye internet chahiye.";
+            case "who are you":
+            case "what is your job":
+            case "what can you do":
+            case "how can you help me":
+            case "what do you do":
+                return "I'm the RepairFlow AI assistant. I can check your repair progress, estimated cost and whether your device is ready for pickup. Live updates need an internet connection.";
             case "hi":
             case "हाई":
             case "ہائی":

@@ -1,0 +1,23 @@
+text,source,language,reply_type
+Tumhara kaam kya hai?,student,Roman Urdu,assistant_intro
+Tumhara kam kia ha?,ai_assisted,Roman Urdu,assistant_intro
+Tumhara kaam kia hai?,ai_assisted,Roman Urdu,assistant_intro
+Tm kis liye ho?,ai_assisted,Roman Urdu,assistant_intro
+Tum kya karte ho?,ai_assisted,Roman Urdu,assistant_intro
+Tum kia krty ho?,ai_assisted,Roman Urdu,assistant_intro
+Tum kaun ho?,ai_assisted,Roman Urdu,assistant_intro
+Tum kon ho?,ai_assisted,Roman Urdu,assistant_intro
+Aap kaun hain?,ai_assisted,Roman Urdu,assistant_intro
+Aap kya kar sakte hain?,ai_assisted,Roman Urdu,assistant_intro
+Tum meri madad kaise kar sakte ho?,ai_assisted,Roman Urdu,assistant_intro
+Tum meri help kaise kar sakte ho?,ai_assisted,Roman Urdu,assistant_intro
+Main tum se kya pooch sakta hoon?,ai_assisted,Roman Urdu,assistant_intro
+तुम्हारा काम क्या है?,student_transcription,Hindi,assistant_intro
+तुम कौन हो?,ai_assisted,Hindi,assistant_intro
+تمہارا کام کیا ہے؟,ai_assisted,Urdu,assistant_intro
+تم کون ہو؟,ai_assisted,Urdu,assistant_intro
+Who are you?,ai_assisted,English,assistant_intro
+What is your job?,ai_assisted,English,assistant_intro
+What can you do?,ai_assisted,English,assistant_intro
+How can you help me?,ai_assisted,English,assistant_intro
+What do you do?,ai_assisted,English,assistant_intro
