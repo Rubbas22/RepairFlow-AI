@@ -1,12 +1,7 @@
 {
+  "format": "rf_binary_v2",
   "max_length": 24,
-  "padding": "post",
-  "truncation": "post",
-  "pad_id": 0,
-  "unk_id": 1,
-  "normalization": "lowercase; replace non-ASCII a-z0-9 with spaces; split whitespace",
-  "confidence_threshold": 0.25,
-  "input_dtype": "int32",
-  "output": "float32 probabilities",
-  "seed": 42
+  "width": 13637,
+  "confidence_threshold": 0.65,
+  "margin": 0.05
 }
