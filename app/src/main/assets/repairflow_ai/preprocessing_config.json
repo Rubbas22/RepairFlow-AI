@@ -1,7 +1,7 @@
 {
   "format": "rf_binary_v2",
   "max_length": 24,
-  "width": 13637,
-  "confidence_threshold": 0.65,
+  "width": 14265,
+  "confidence_threshold": 0.85,
   "margin": 0.05
 }
